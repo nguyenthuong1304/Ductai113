@@ -1,0 +1,86 @@
+import { Global, Module } from '@nestjs/common';
+import { MongooseModule } from '@nestjs/mongoose';
+import { DATABASE_NAME } from 'src/constants';
+import {
+  CategorySchema,
+  ClassifySchema,
+  PartnerSchema,
+  PriceListSchema,
+  ProductSchema,
+  UserSchema,
+} from 'src/database/schema';
+import { UsersService } from 'src/api/home/users/users.service';
+import { ValidateInputService } from 'src/shared/validate-input/validate-input.service';
+import { AuthenticationService } from 'src/api/authentication/authentication.service';
+import { MeService } from 'src/api/home/me/me.service';
+import { ExcelService } from 'src/shared/excel/excel.service';
+import { CategoryService } from 'src/api/home/category/category.service';
+import { ClassifyService } from 'src/api/home/classify/classify.service';
+import { PartnersService } from 'src/api/home/partners/partners.service';
+import { PriceListsService } from 'src/api/home/price-lists/price-lists.service';
+import { ProductsService } from 'src/api/home/products/products.service';
+
+
+@Global()
+@Module({
+  imports: [
+    MongooseModule.forRoot(`mongodb://0.0.0.0:27017/seafood_north`),
+    MongooseModule.forFeature([
+      {
+        name: DATABASE_NAME.USERS,
+        schema: UserSchema,
+      },
+      {
+        name: DATABASE_NAME.CATEGORY,
+        schema: CategorySchema,
+      },
+      {
+        name: DATABASE_NAME.CLASSIFY,
+        schema: ClassifySchema,
+      },
+      {
+        name: DATABASE_NAME.PARTNER,
+        schema: PartnerSchema,
+      },
+      {
+        name: DATABASE_NAME.PRICE_LIST,
+        schema: PriceListSchema,
+      },
+      {
+        name: DATABASE_NAME.PRODUCT,
+        schema: ProductSchema,
+      },
+    ]),
+  ],
+  providers: [
+    AuthenticationService,
+    CategoryService,
+    ClassifyService,
+    PartnersService,
+    PriceListsService,
+    ProductsService,
+
+
+    UsersService,
+    MeService,
+ 
+    ExcelService,
+    ValidateInputService,
+
+  ],
+  exports: [
+    AuthenticationService,
+    CategoryService,
+    ClassifyService,
+    PartnersService,
+    PriceListsService,
+    ProductsService,
+
+    UsersService,
+    MeService,
+    
+    ExcelService,
+    ValidateInputService,
+  ],
+})
+export class DatabaseModule {}
