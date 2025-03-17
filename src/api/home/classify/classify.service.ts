@@ -13,4 +13,15 @@ export class ClassifyService extends BaseService<tbl_classify> {
     ) {
       super(_model);
     }
+    async checkOrderNumber(order_number:string,product_id:string){
+      return new Promise(async (resolve,reject)=>{
+        let check = await this._model.findOne({order_number,product_id});
+  
+        if(check){
+          reject("Số thứ tự sắp xếp đã tồn tại");
+        }else{
+          resolve(true);
+        }
+      })
+    }
   }

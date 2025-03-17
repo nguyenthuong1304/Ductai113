@@ -6,6 +6,7 @@ import { IRequest } from 'src/interfaces';
 import { ValidateInputService } from 'src/shared/validate-input/validate-input.service';
 import { Api_Respone } from 'src/utils/api_response';
 import { ProductsService } from './products.service';
+import { Types } from 'mongoose';
 
 const properties = [
     "name",
@@ -55,14 +56,17 @@ export class ProductsController {
                             $text: {
                                 $search: `\"${text}\"`,
                             },
+                            category_id: req.query.category_id ? new Types.ObjectId(req.query.category_id.toString()) : { $ne: null },
                             status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
                         } :
                             {
+                                category_id: req.query.category_id ? new Types.ObjectId(req.query.category_id.toString()) : { $ne: null },
                                 status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
                             }
                 },
                 {
                     $sort: {
+                        order_number: 1,
                         created_at: -1,
                     }
                 },
@@ -107,9 +111,11 @@ export class ProductsController {
                             $text: {
                                 $search: `\"${text}\"`,
                             },
+                            category_id: req.query.category_id ? new Types.ObjectId(req.query.category_id.toString()) : { $ne: null },
                             status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
                         } :
                             {
+                                category_id: req.query.category_id ? new Types.ObjectId(req.query.category_id.toString()) : { $ne: null },
                                 status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
                             }
                 },

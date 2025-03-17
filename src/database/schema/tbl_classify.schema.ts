@@ -13,6 +13,9 @@ export class tbl_classify extends Document<any> {
   product_id;
 
   @Prop({ required:true,default: 0 })
+  order_number: number;
+
+  @Prop({ required:true,default: 0 })
   price: number;
 
   @Prop({ default: 0 })
