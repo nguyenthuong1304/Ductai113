@@ -9,6 +9,9 @@ export class tbl_classify extends Document<any> {
   @Prop({ default: '', maxlength:50, required: true })
   name: string;
 
+  @Prop({ default: 1 })
+  order_number: number;
+
   @Prop({ default: 0 })
   created_at: number;
 
