@@ -10,8 +10,6 @@ import { Types } from 'mongoose';
 
 const properties = [
     "name",
-    "price",
-    'product_id',
     'order_number',
 ]
 @Controller('home/v1/classify')
@@ -33,13 +31,8 @@ export class ClassifyController {
                 return Api_Respone(res, 400, {}, error);
             }
             else {
-                [error, result] = await to(this.classifyService.checkOrderNumber(req.body.order_number,req.body.product_id));
-                if(error){
-                    return Api_Respone(res, 400, {}, error);
-                }else{
-                    await this.classifyService.insert(req.body);
-                    return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
-                }
+                await this.classifyService.insert(req.body);
+                return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
             }
         }
         catch (error) {
@@ -62,11 +55,9 @@ export class ClassifyController {
                             $text: {
                                 $search: `\"${text}\"`,
                             },
-                            product_id: req.query.product_id ? new Types.ObjectId(req.query.product_id.toString()) : { $ne: null },
                             status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
                         } :
                             {
-                                product_id: req.query.product_id ? new Types.ObjectId(req.query.product_id.toString()) : { $ne: null },
                                 status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
                             }
                 },
@@ -82,31 +73,11 @@ export class ClassifyController {
                     $limit: page_size
                 },
                 {
-                    $lookup: {
-                        from: DATABASE_NAME.PRODUCT,
-                        localField: 'product_id',
-                        foreignField: '_id',
-                        as: 'product',
-                    }
-                },
-                {
-                    $unwind: {
-                        path: "$product",
-                        preserveNullAndEmptyArrays: true
-                    },
-                },
-                {
                     $project: {
                         _id: 1,
                         name: 1,
                         created_at: 1,
-                        price: 1,
                         status: 1,
-                        order_number: 1,
-                        product: {
-                            name: 1,
-                            _id: 1
-                        }
                     }
                 },
             ]
@@ -118,11 +89,9 @@ export class ClassifyController {
                             $text: {
                                 $search: `\"${text}\"`,
                             },
-                            product_id: req.query.product_id ? new Types.ObjectId(req.query.product_id.toString()) : { $ne: null },
                             status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
                         } :
                             {
-                                product_id: req.query.product_id ? new Types.ObjectId(req.query.product_id.toString()) : { $ne: null },
                                 status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
                             }
                 },

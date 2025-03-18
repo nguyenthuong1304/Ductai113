@@ -9,21 +9,19 @@ import { PriceListsService } from './price-lists.service';
 import { ClassifyService } from '../classify/classify.service';
 import { ProductsService } from './../products/products.service';
 import { Types } from 'mongoose';
+import { PriceListDetailService } from '../price-list-detail/price-list-detail.service';
 
 const properties = [
-    "name",
-    "classify_id",
-    "price"
+    "note",
 ];
 
-@Controller('home/v1/')
+@Controller('home/v1')
 export class PriceListsController {
     constructor(
         private readonly validateInputService: ValidateInputService,
-        private readonly classifyService: ClassifyService,
         private readonly productsService: ProductsService,
-
-        private readonly priceListsService: PriceListsService
+        private readonly priceListsService: PriceListsService,
+        private readonly priceListDetailService: PriceListDetailService,
     ) { }
 
     @Post('partnet/:partner_id/price-list')
@@ -31,51 +29,50 @@ export class PriceListsController {
         try {
 
             let error: any, result: any;
+            let partner = await this.priceListsService.getOne({ partner_id: req.params.partner_id, status: ENUM_STATUS.ACTIVE });
+            if (partner) {
+                return Api_Respone(res, 400, {}, "Đối tác này hiện đã có bảng báo giá rồi");
+            } else {
 
-            [error, result] = await to(this.validateInputService.validateInput(req.body, properties, []));
+                let entity = {
+                    partner_id: req.params.partner_id,
+                    note: req.body.note,
+                    created_by: req.userId,
+                };
 
-            if (error) {
-                return Api_Respone(res, 400, {}, error);
-            }
-            else {
-                let partner = await this.priceListsService.getOne({ partner_id: req.params.partner_id, status: ENUM_STATUS.ACTIVE });
-                if (partner) {
-                    return Api_Respone(res, 400, {}, "Đối tác này hiện đã có bảng báo giá rồi");
-                } else {
-                    let classify = await this.classifyService.getOneById(req.body.classify_id);
-                    if (classify) {
-                        let product = await this.productsService.getOneById(classify.product_id);
+                let price_list = await this.priceListsService.insert(entity);
+                let insertData = [];
 
+                for (let item of req?.body?.lists || []) {
+                    let product = await this.productsService.getOne({ _id: item.product_id, status: ENUM_STATUS.ACTIVE });
+                    if (product) {
                         let entity = {
-                            name: req.body.name,
-                            partner_id: req.params.partner_id,
-                            product_id: product._id,
+                            price_list_id: price_list._id,
+                            product_id: item.product_id,
                             category_id: product.category_id,
-                            classify_id: req.body.classify_id,
-                            price: req.body.price,
-                            created_by: req.userId,
-                        };
+                            classify_ids: item.classify_ids,
+                        }
+                        insertData.push(entity);
 
-                        await this.priceListsService.insert(entity);
-                        return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
-                    } else {
-                        return Api_Respone(res, 400, {}, "Phân loại không tồn tại");
                     }
                 }
+                await this.priceListDetailService.insertMany(insertData);
+
+                return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
             }
         }
         catch (error) {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR);
         }
     }
-    @Get('partnet/:partner_id/price-list')
+    @Get('price-list')
     async getAll(@Req() req: IRequest, @Res() res: Response) {
         try {
 
             let filter = [
                 {
                     $match: {
-                        partner_id: req.params.partner_id ? new Types.ObjectId(req.params.partner_id) : null,
+                        // partner_id: req.params.partner_id ? new Types.ObjectId(req.params.partner_id) : null,
                         status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
                     }
                 },
@@ -86,145 +83,72 @@ export class PriceListsController {
                 },
                 {
                     $lookup: {
-                        from: DATABASE_NAME.CATEGORY,
-                        localField: 'category_id',
+                        from: DATABASE_NAME.PARTNER,
+                        localField: 'partner_id',
                         foreignField: '_id',
-                        as: 'category',
+                        as: 'partner',
                     }
                 },
                 {
                     $unwind: {
-                        path: "$category",
+                        path: "$partner",
                         preserveNullAndEmptyArrays: true
                     },
                 },
                 {
                     $lookup: {
-                        from: DATABASE_NAME.PRODUCT,
-                        localField: 'product_id',
+                        from: DATABASE_NAME.USERS,
+                        localField: 'created_by',
                         foreignField: '_id',
-                        as: 'product',
+                        as: 'user',
                     }
                 },
                 {
                     $unwind: {
-                        path: "$product",
-                        preserveNullAndEmptyArrays: true
-                    },
-                },
-                {
-                    $lookup: {
-                        from: DATABASE_NAME.CLASSIFY,
-                        localField: 'classify_id',
-                        foreignField: '_id',
-                        as: 'classify',
-                    }
-                },
-                {
-                    $unwind: {
-                        path: "$classify",
+                        path: "$user",
                         preserveNullAndEmptyArrays: true
                     },
                 },
                 {
                     $project: {
-                        _id: 1,
-                        name: 1,
-                        price: 1,
-                        created_at: 1,
-                        status: 1,
-                        category_id: "$category._id",
-                        category_name: "$category.name",
-                        product_id: "$product._id",
-                        product_name: "$product.name",
-                        classify_id: "$classify._id",
-                        classify_name: "$classify.name",
-                        order_number: "$classify.order_number",
+                        "_id": 1,
+                        "last_updated_at": 1,
+                        "created_at": 1,
+                        "note": 1,
+                        "created_by": 1,
+                        "partner": {
+                            "_id": 1,
+                            "address": "Ocean Park",
+                            "phone": "0343861969",
+                            "name": "Công ty X",
+                        },
+                        user: {
+                            _id: 1,
+                            fullname: 1,
+                            username: 1
+                        }
                     }
                 },
             ]
 
             let lists = await this.priceListsService.getFilters(filter);
 
-            const result = lists.reduce((acc, item) => {
-                let category = acc.find(c => c?.category_id === item?.category_id);
-                if (!category) {
-                    category = {
-                        category_id: item.category_id,
-                        category_name: item.category_name,
-                        products: []
-                    };
-                    acc.push(category);
-                }
 
-                if (item?.product_id) { // Kiểm tra nếu có `product_id`
-                    let product = category?.products?.find(p => p.product_id === item.product_id);
-                    if (!product) {
-                        product = {
-                            product_id: item?.product_id,
-                            product_name: item?.product_name,
-                            classifications: []
-                        };
-                        category?.products.push(product);
-                    }
-
-                    // Thêm classification vào sản phẩm
-                    product?.classifications.push({
-                        classify_id: item?.classify_id,
-                        classify_name: item?.classify_name,
-                        order_number: item?.order_number, // Thêm order_number vào
-                        price: item?.price
-                    });
-
-                    // Sắp xếp classifications theo order_number
-                    product.classifications.sort((a, b) => (a?.order_number || 0) - (b?.order_number || 0));
-
-                } else { // Trường hợp không có `product_id`
-                    let existingProduct = category.products.find(p => p.product_id === null);
-                    if (!existingProduct) {
-                        existingProduct = {
-                            product_id: null,
-                            product_name: null,
-                            classifications: []
-                        };
-                        category.products.push(existingProduct);
-                    }
-
-                    existingProduct.classifications.push({
-                        classify_id: item?.classify_id,
-                        classify_name: item?.classify_name,
-                        order_number: item?.order_number, // Thêm order_number vào
-                        price: item?.price
-                    });
-
-                    // Sắp xếp classifications theo order_number
-                    existingProduct.classifications.sort((a, b) => (a?.order_number || 0) - (b?.order_number || 0));
-                }
-
-                return acc;
-            }, []);
-
-            return Api_Respone(res, 200, result, CONST.MESSAGE.SUCCESS);
+            return Api_Respone(res, 200, lists, CONST.MESSAGE.SUCCESS);
 
         } catch (error) {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
         }
     }
 
-    @Get('partnet/:partner_id/price-list/detail')
+    @Get('price-list/:price_list_id/price-list-detail')
     async getDetail(@Req() req: IRequest, @Res() res: Response) {
         try {
 
             let filter = [
                 {
                     $match: {
-                        partner_id: req.params.partner_id ? new Types.ObjectId(req.params.partner_id) : null,
-                        status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
-                    }
-                },
-                {
-                    $sort: {
-                        created_at: -1,
+                        price_list_id: req.params.price_list_id ? new Types.ObjectId(req.params.price_list_id) : null,
                     }
                 },
                 {
@@ -258,110 +182,134 @@ export class PriceListsController {
                 {
                     $lookup: {
                         from: DATABASE_NAME.CLASSIFY,
-                        localField: 'classify_id',
+                        localField: 'classify_ids.id',
                         foreignField: '_id',
                         as: 'classify',
                     }
                 },
                 {
-                    $unwind: {
-                        path: "$classify",
-                        preserveNullAndEmptyArrays: true
-                    },
-                },
-                {
                     $project: {
                         _id: 1,
-                        name: 1,
-                        price: 1,
-                        created_at: 1,
-                        status: 1,
-                        category_id: "$category._id",
+                        category_id: { $toString: "$category._id" },
                         category_name: "$category.name",
-                        product_id: "$product._id",
+                        product_id: { $toString: "$product._id" },
                         product_name: "$product.name",
-                        classify_id: "$classify._id",
-                        classify_name: "$classify.name",
-                        order_number: "$classify.order_number",
+                        classify: 1,
+                        classify_ids:1
                     }
                 },
             ]
 
-            let lists = await this.priceListsService.getFilters(filter);
+            let lists:any = await this.priceListDetailService.getFilters(filter);
+            let mergedData = lists?.map(item => {
+                const priceMap = new Map(item.classify_ids?.map(c => [c.id?.toString(), c.price]));
+            
+                return {
+                    ...item,
+                    classify: item.classify.map(c => ({
+                        ...c,
+                        price: priceMap.get(c._id?.toString()) ?? 0 // Nếu không có giá, mặc định là 0
+                    }))
+                };
+            });
+            let new_lists = mergedData.map(({ classify_ids, ...rest }) => rest);
 
-            const result = lists.reduce((acc, item) => {
-                let category = acc.find(c => c?.category_id === item?.category_id);
-                if (!category) {
-                    category = {
-                        category_id: item.category_id,
-                        category_name: item.category_name,
-                        products: []
-                    };
-                    acc.push(category);
-                }
+            // Hàm để tạo danh sách classify chuẩn cho mỗi category
+            function createStandardClassifyForCategory(data) {
+                const categoryClassifyMap = new Map();
 
-                if (item?.product_id) { // Kiểm tra nếu có `product_id`
-                    let product = category?.products?.find(p => p.product_id === item.product_id);
-                    if (!product) {
-                        product = {
-                            product_id: item?.product_id,
-                            product_name: item?.product_name,
-                            classifications: []
-                        };
-                        category?.products.push(product);
+                // Lặp qua từng sản phẩm để xây dựng danh sách classify chuẩn
+                data.forEach((product) => {
+                    const categoryId = product.category_id?.toString();
+                    if (!categoryClassifyMap.has(categoryId)) {
+                        categoryClassifyMap.set(categoryId, new Map());
                     }
 
-                    // Thêm classification vào sản phẩm
-                    product?.classifications.push({
-                        classify_id: item?.classify_id,
-                        classify_name: item?.classify_name,
-                        order_number: item?.order_number, // Thêm order_number vào
-                        price: item?.price
+                    const classifyMap = categoryClassifyMap.get(categoryId);
+                    product.classify.forEach((classifyItem) => {
+                        if (!classifyMap.has(classifyItem._id?.toString())) {
+                            classifyMap.set(classifyItem._id?.toString(), { ...classifyItem });
+                        }
                     });
+                });
 
-                    // Sắp xếp classifications theo order_number
-                    product.classifications.sort((a, b) => (a?.order_number || 0) - (b?.order_number || 0));
+                // Chuyển đổi Map thành mảng classify chuẩn và sắp xếp theo order_number
+                const standardClassify = {};
+                categoryClassifyMap.forEach((classifyMap, categoryId) => {
+                    const classifyArray = Array.from(classifyMap.values()).sort(
+                        (a: any, b: any) => a.order_number - b.order_number
+                    );
+                    standardClassify[categoryId] = classifyArray;
+                });
 
-                } else { // Trường hợp không có `product_id`
-                    let existingProduct = category.products.find(p => p.product_id === null);
-                    if (!existingProduct) {
-                        existingProduct = {
-                            product_id: null,
-                            product_name: null,
-                            classifications: []
-                        };
-                        category.products.push(existingProduct);
+                return standardClassify;
+            }
+
+            // Hàm để nhóm sản phẩm theo category và cập nhật classify
+            function groupProductsByCategory(data, standardClassify) {
+                const categoryMap = new Map();
+
+                data.forEach((product) => {
+                    const categoryId = product.category_id?.toString();
+                    if (!categoryMap.has(categoryId)) {
+                        categoryMap.set(categoryId, {
+                            category_id: categoryId,
+                            category_name: product.category_name,
+                            products: [],
+                        });
                     }
 
-                    existingProduct.classifications.push({
-                        classify_id: item?.classify_id,
-                        classify_name: item?.classify_name,
-                        order_number: item?.order_number, // Thêm order_number vào
-                        price: item?.price
+                    const category = categoryMap.get(categoryId);
+                    const standardClassifyList = standardClassify[categoryId] || [];
+
+                    // Tạo một Map để lưu trữ classify hiện tại của sản phẩm
+                    const currentClassifyMap = new Map();
+                    product.classify.forEach((classifyItem) => {
+                        currentClassifyMap.set(classifyItem._id.toString(), classifyItem);
                     });
 
-                    // Sắp xếp classifications theo order_number
-                    existingProduct.classifications.sort((a, b) => (a?.order_number || 0) - (b?.order_number || 0));
-                }
+                    // Cập nhật danh sách classify của sản phẩm
+                    const updatedClassify = standardClassifyList.map((standardItem) => {
+                        if (currentClassifyMap.has(standardItem._id?.toString())) {
+                            // Nếu classify đã tồn tại, giữ nguyên giá trị hiện tại
+                            return currentClassifyMap.get(standardItem._id?.toString());
+                        } else {
+                            // Nếu classify thiếu, bổ sung với price: 0
+                            return { ...standardItem, price: 0 };
+                        }
+                    });
 
-                return acc;
-            }, []);
+                    // Thêm sản phẩm vào category
+                    category.products.push({
+                        ...product,
+                        classify: updatedClassify,
+                    });
+                });
 
-            return Api_Respone(res, 200, result, CONST.MESSAGE.SUCCESS);
+                // Chuyển đổi Map thành mảng kết quả
+                return Array.from(categoryMap.values());
+            }
+
+
+            const standardClassify = createStandardClassifyForCategory(new_lists);
+            const updatedData = groupProductsByCategory(new_lists, standardClassify);
+
+            return Api_Respone(res, 200, updatedData, CONST.MESSAGE.SUCCESS);
 
         } catch (error) {
+            console.log(error)
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
         }
     }
-    @Put("partnet/:partner_id/price-list")
+    @Put("price-list/:id")
     async update(@Req() req: IRequest, @Res() res: Response) {
         try {
 
             let id = req.params.id;
 
-            let category = await this.priceListsService.getOneById(id);
+            let priceList = await this.priceListsService.getOneById(id);
 
-            if (category) {
+            if (priceList) {
 
                 let entity: any = this.validateInputService.buildObjectUpdate(req.body, properties, []);
 
@@ -369,26 +317,26 @@ export class PriceListsController {
 
                 return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
             } else {
-                return Api_Respone(res, 400, {}, "Sản phẩm không tồn tại");
+                return Api_Respone(res, 400, {}, "Bảng giá không tồn tại");
             }
 
         } catch (error) {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
         }
     }
-    @Delete('partnet/:partner_id/price-list')
+    @Delete('price-list/:id')
     async remove(@Req() req: IRequest, @Res() res: Response) {
         try {
             let id = req.params.id;
 
-            let category = await this.priceListsService.getOneById(id);
+            let priceList = await this.priceListsService.getOneById(id);
 
-            if (category) {
-                let status = category.status == ENUM_STATUS.ACTIVE ? ENUM_STATUS.INACTIVE : ENUM_STATUS.ACTIVE;
+            if (priceList) {
+                let status = priceList.status == ENUM_STATUS.ACTIVE ? ENUM_STATUS.INACTIVE : ENUM_STATUS.ACTIVE;
                 await this.priceListsService.update(id, { status });
                 return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
             } else {
-                return Api_Respone(res, 400, {}, "Sản phẩm không tồn tại");
+                return Api_Respone(res, 400, {}, "Bảo giá không tồn tại");
             };
         } catch (error) {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR);

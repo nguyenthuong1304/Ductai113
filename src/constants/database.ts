@@ -3,6 +3,7 @@ export const DATABASE_NAME = {
   CATEGORY: 'tbl_categories',
   PRODUCT: 'tbl_products',
   CLASSIFY: 'tbl_classifies',
-  PRICE_LIST: 'tbl_price-lists',
+  PRICE_LIST: 'tbl_price_lists',
+  PRICE_LIST_DETAIL: 'tbl_price-list_detail',
   PARTNER: 'tbl_partners',
 };

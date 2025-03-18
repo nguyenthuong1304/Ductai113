@@ -11,6 +11,7 @@ import { ClassifyModule } from './api/home/classify/classify.module';
 import { PartnersModule } from './api/home/partners/partners.module';
 import { PriceListsModule } from './api/home/price-lists/price-lists.module';
 import { ProductsModule } from './api/home/products/products.module';
+import { PriceListDetailModule } from './api/home/price-list-detail/price-list-detail.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { ProductsModule } from './api/home/products/products.module';
     ClassifyModule,
     PartnersModule,
     PriceListsModule,
+    PriceListDetailModule,
     ProductsModule,
 
     UsersModule,

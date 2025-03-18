@@ -1,5 +1,5 @@
 import { HttpModule } from '@nestjs/axios';
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 import { MulterModule } from '@nestjs/platform-express';
 import { AuthMiddleware } from 'src/middleware';
 import { UploadController } from './upload.controller';
@@ -19,6 +19,9 @@ import { UploadController } from './upload.controller';
 export class UploadModule implements NestModule {
   configure(consumer:MiddlewareConsumer){
     consumer.apply(AuthMiddleware)
-    .forRoutes(UploadController)
+    .forRoutes({
+      path: 'home/v1/uploads',
+      method: RequestMethod.POST, // Chỉ áp dụng cho GET requests
+    })
   }
 }

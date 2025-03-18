@@ -3,10 +3,14 @@ import { AppModule } from './app.module';
 import helmet from "helmet";
 import * as cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
+import { NestExpressApplication } from '@nestjs/platform-express';
+
 import { AppClusterService } from './app-cluster.service';
+import { join } from 'path';
 
 async function bootstrap() {
-  let app = await NestFactory.create(AppModule, { cors: true });
+  // let app = await NestFactory.create(AppModule, { cors: true });
+  let app = await NestFactory.create<NestExpressApplication>(AppModule,{ cors: true },);
 
   let apiLimiter = rateLimit({
 	  windowMs: 2 * 60 * 1000, // 15 minutes
@@ -17,6 +21,7 @@ async function bootstrap() {
 
   app.use('/auth/v1/login', apiLimiter);
   app.use('/auth/v1/sign_up', apiLimiter);
+  app.useStaticAssets(join(process.cwd(), 'uploads')); // Serve static images
 
   app.use(cookieParser());
   app.use(helmet(

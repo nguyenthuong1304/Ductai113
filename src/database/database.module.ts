@@ -5,6 +5,7 @@ import {
   CategorySchema,
   ClassifySchema,
   PartnerSchema,
+  PriceListDetailSchema,
   PriceListSchema,
   ProductSchema,
   UserSchema,
@@ -19,6 +20,7 @@ import { ClassifyService } from 'src/api/home/classify/classify.service';
 import { PartnersService } from 'src/api/home/partners/partners.service';
 import { PriceListsService } from 'src/api/home/price-lists/price-lists.service';
 import { ProductsService } from 'src/api/home/products/products.service';
+import { PriceListDetailService } from 'src/api/home/price-list-detail/price-list-detail.service';
 
 
 @Global()
@@ -50,6 +52,10 @@ import { ProductsService } from 'src/api/home/products/products.service';
         name: DATABASE_NAME.PRODUCT,
         schema: ProductSchema,
       },
+      {
+        name: DATABASE_NAME.PRICE_LIST_DETAIL,
+        schema: PriceListDetailSchema,
+      },
     ]),
   ],
   providers: [
@@ -58,6 +64,7 @@ import { ProductsService } from 'src/api/home/products/products.service';
     ClassifyService,
     PartnersService,
     PriceListsService,
+    PriceListDetailService,
     ProductsService,
 
 
@@ -74,6 +81,7 @@ import { ProductsService } from 'src/api/home/products/products.service';
     ClassifyService,
     PartnersService,
     PriceListsService,
+    PriceListDetailService,
     ProductsService,
 
     UsersService,

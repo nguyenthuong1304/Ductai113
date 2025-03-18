@@ -11,6 +11,11 @@ export class BaseService<T extends Document> implements IBase {
 
     return item;
   }
+  async insertMany(entity_list) {
+    const item = await this.model.insertMany(entity_list);
+
+    return item;
+  }
   async getAll(
     filter: any,
     page_index: number,

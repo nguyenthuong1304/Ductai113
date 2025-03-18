@@ -9,6 +9,9 @@ export class tbl_product extends Document<any> {
   @Prop({ default: '', maxlength:50, required: true })
   name: string;
 
+  @Prop({ default: '', required: true })
+  image: string;
+
   @Prop({required: true,type: mongoose.Schema.Types.ObjectId,ref: DATABASE_NAME.CATEGORY})
   category_id;
 

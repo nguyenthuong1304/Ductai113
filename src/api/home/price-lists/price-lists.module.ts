@@ -1,5 +1,4 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
-import { PriceListsService } from './price-lists.service';
 import { PriceListsController } from './price-lists.controller';
 import { AuthMiddleware } from 'src/middleware';
 import { DatabaseModule } from 'src/database/database.module';
@@ -14,4 +13,3 @@ export class PriceListsModule implements NestModule{
     .forRoutes(PriceListsController)
   }
 }
-
