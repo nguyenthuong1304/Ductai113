@@ -116,9 +116,9 @@ export class CategoryController {
 
                 let entity: any = this.validateInputService.buildObjectUpdate(req.body, properties, []);
 
-                await this.categoryService.update(id, entity);
+                let new_category = await this.categoryService.update(id, entity);
 
-                return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
+                return Api_Respone(res, 200,new_category, CONST.MESSAGE.SUCCESS);
             } else {
                 return Api_Respone(res, 400, {}, "Danh mục không tồn tại");
             }

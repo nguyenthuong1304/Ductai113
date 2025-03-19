@@ -10,7 +10,8 @@ import { Types } from 'mongoose';
 
 const properties = [
     "name",
-    "category_id"
+    "category_id",
+    'image'
 ]
 @Controller('home/v1/product')
 export class ProductsController {
@@ -134,15 +135,51 @@ export class ProductsController {
 
             let id = req.params.id;
 
-            let category = await this.productsService.getOneById(id);
+            let product = await this.productsService.getOneById(id);
 
-            if (category) {
+            if (product) {
 
                 let entity: any = this.validateInputService.buildObjectUpdate(req.body, properties, ['category_id']);
 
                 await this.productsService.update(id, entity);
 
-                return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
+                let filter = [
+                    {
+                        $match:{
+                            _id: new Types.ObjectId(id)
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: DATABASE_NAME.CATEGORY,
+                            localField: 'category_id',
+                            foreignField: '_id',
+                            as: 'category',
+                        }
+                    },
+                    {
+                        $unwind: {
+                            path: "$category",
+                            preserveNullAndEmptyArrays: true
+                        },
+                    },
+                    {
+                        $project: {
+                            _id: 1,
+                            name: 1,
+                            created_at: 1,
+                            status: 1,
+                            category: {
+                                _id:1,
+                                name:1
+                            }
+                        }
+                    },
+                ];
+
+                let new_product = await this.productsService.getOneFilters(filter);
+
+                return Api_Respone(res, 200, new_product, CONST.MESSAGE.SUCCESS);
             } else {
                 return Api_Respone(res, 400, {}, "Sản phẩm không tồn tại");
             }

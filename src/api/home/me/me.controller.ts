@@ -55,9 +55,12 @@ async updateMe(@Req() req: IRequest, @Res() res: Response) {
       
       let entity = this.validateInputService.buildObjectUpdate(req.body, properties, []);
 
-      await this.meService.update(req.userId, entity);
+      let me = await this.meService.update(req.userId, entity);
 
-      return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
+      me.password = "";
+      me.token_verify = "";
+
+      return Api_Respone(res, 200,me, CONST.MESSAGE.SUCCESS);
 
     } catch (error) {
       return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)

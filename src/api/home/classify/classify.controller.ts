@@ -6,7 +6,6 @@ import { IRequest } from 'src/interfaces';
 import { ValidateInputService } from 'src/shared/validate-input/validate-input.service';
 import { Api_Respone } from 'src/utils/api_response';
 import { ClassifyService } from './classify.service';
-import { Types } from 'mongoose';
 
 const properties = [
     "name",
@@ -63,6 +62,7 @@ export class ClassifyController {
                 },
                 {
                     $sort: {
+                        order_number:1,
                         created_at: -1,
                     }
                 },
@@ -111,15 +111,15 @@ export class ClassifyController {
 
             let id = req.params.id;
 
-            let category = await this.classifyService.getOneById(id);
+            let classify = await this.classifyService.getOneById(id);
 
-            if (category) {
+            if (classify) {
 
                 let entity: any = this.validateInputService.buildObjectUpdate(req.body, properties, []);
 
-                await this.classifyService.update(id, entity);
+                let new_classify = await this.classifyService.update(id, entity);
 
-                return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
+                return Api_Respone(res, 200,new_classify, CONST.MESSAGE.SUCCESS);
             } else {
                 return Api_Respone(res, 400, {}, "Phân loại sản phẩm không tồn tại");
             }

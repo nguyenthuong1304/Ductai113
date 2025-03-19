@@ -179,9 +179,12 @@ export class UsersController {
 
           let entity: any = this.validateInputService.buildObjectUpdate(req.body, properties, ['confirm_password', 'password', 'username','group']);
 
-          await this.userService.update(id, entity);
+          let user = await this.userService.update(id, entity);
 
-          return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
+          user.password ="";
+          user.token_verify = "";
+
+          return Api_Respone(res, 200, user, CONST.MESSAGE.SUCCESS);
       } else {
         return Api_Respone(res, 400, {}, "Người dùng không tồn tại");
       }

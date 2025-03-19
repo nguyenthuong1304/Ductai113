@@ -117,15 +117,15 @@ export class PartnersController {
     
                 let id = req.params.id;
     
-                let category = await this.partnersService.getOneById(id);
+                let partner = await this.partnersService.getOneById(id);
     
-                if (category) {
+                if (partner) {
     
                     let entity: any = this.validateInputService.buildObjectUpdate(req.body, properties, []);
     
-                    await this.partnersService.update(id, entity);
+                    let new_partner = await this.partnersService.update(id, entity);
     
-                    return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
+                    return Api_Respone(res, 200, new_partner, CONST.MESSAGE.SUCCESS);
                 } else {
                     return Api_Respone(res, 400, {}, "Đối tác không tồn tại");
                 }
