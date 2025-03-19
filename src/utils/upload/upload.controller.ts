@@ -46,33 +46,37 @@ const multerOptions = {
     },
   }),
 };
-@Controller('/uploads')
+@Controller('')
 export class UploadController {
   constructor(
     private readonly httpService: HttpService
   ) { }
 
-  @Post()
+  @Post('home/v1/uploads')
   @UseInterceptors(FileInterceptor('file', multerOptions))
   async uploadFile(@Res() res, @UploadedFile() file: Express.Multer.File) {
     try {
       return Api_Respone(res, 200, { path: `/uploads/${file.filename}` }, CONST.MESSAGE.SUCCESS);
     } catch (error) {
+      console.log(error)
       return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR);
     }
   }
 
-
-  @Get(':filename')
+  @Get('/uploads/:filename')
   async getImage(@Req() req: IRequest, @Res() res: Response) {
+    try{
+      let filePath = join(process.cwd(), 'uploads', req.params.filename);
 
-    let filePath = join(process.cwd(), 'uploads', req.params.filename);
-
-    if (!fs.existsSync(filePath)) {
+      if (!fs.existsSync(filePath)) {
+        res.setHeader('Content-Type', 'image/png'); // Hoặc kiểu file khác tùy bạn
+        return res.send(Buffer.alloc(0)); // Gửi file rỗng
+      }
+      return res.sendFile(filePath);  // ✅ Now `sendFile()` works
+    }catch(e){
       res.setHeader('Content-Type', 'image/png'); // Hoặc kiểu file khác tùy bạn
       return res.send(Buffer.alloc(0)); // Gửi file rỗng
     }
-    return res.sendFile(filePath);  // ✅ Now `sendFile()` works
   }
   //   async uploadImage(@Res() res,@UploadedFile() file: Express.Multer.File) {
   //     try {

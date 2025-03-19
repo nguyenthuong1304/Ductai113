@@ -1,11 +1,12 @@
 import { Controller, Delete, Get, Post, Put, Req, Res } from '@nestjs/common';
 import { Response } from 'express';
 import to from 'await-to-js';
-import { CONST, ENUM_STATUS, DATABASE_NAME } from 'src/constants';
+import { CONST, ENUM_STATUS, DATABASE_NAME, ENUM_COUNTER } from 'src/constants';
 import { IRequest } from 'src/interfaces';
 import { ValidateInputService } from 'src/shared/validate-input/validate-input.service';
 import { Api_Respone } from 'src/utils/api_response';
 import { PartnersService } from './partners.service';
+import { CounterService } from '../counter/counter.service';
 
 const properties = [
     "name",
@@ -16,7 +17,8 @@ const properties = [
 export class PartnersController {
     constructor(
             private readonly validateInputService: ValidateInputService,
-            private readonly partnersService: PartnersService
+            private readonly partnersService: PartnersService,
+            private readonly counterService: CounterService
         ) { }
     
         @Post()
@@ -31,7 +33,8 @@ export class PartnersController {
                     return Api_Respone(res, 400, {}, error);
                 }
                 else {
-    
+                    let counter = await this.counterService.getNextCounter(ENUM_COUNTER.PARTNER);
+                    req.body.id = counter;
                     await this.partnersService.insert(req.body);
                     return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
                 }
@@ -76,6 +79,7 @@ export class PartnersController {
                     {
                         $project: {
                             _id: 1,
+                            id:1,
                             name: 1,
                             created_at: 1,
                             status: 1,

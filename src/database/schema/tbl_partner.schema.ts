@@ -6,6 +6,9 @@ import { DATABASE_NAME, ENUM_STATUS } from 'src/constants';
 @Schema()
 export class tbl_partner extends Document<any> {
 
+  @Prop({ default: 0 })
+  id: number;
+
   @Prop({ default: '',required: true })
   name: string;
 

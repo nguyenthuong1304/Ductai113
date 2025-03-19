@@ -4,6 +4,7 @@ import { DATABASE_NAME } from 'src/constants';
 import {
   CategorySchema,
   ClassifySchema,
+  CounterSchema,
   PartnerSchema,
   PriceListDetailSchema,
   PriceListSchema,
@@ -21,6 +22,7 @@ import { PartnersService } from 'src/api/home/partners/partners.service';
 import { PriceListsService } from 'src/api/home/price-lists/price-lists.service';
 import { ProductsService } from 'src/api/home/products/products.service';
 import { PriceListDetailService } from 'src/api/home/price-list-detail/price-list-detail.service';
+import { CounterService } from 'src/api/home/counter/counter.service';
 
 
 @Global()
@@ -56,6 +58,10 @@ import { PriceListDetailService } from 'src/api/home/price-list-detail/price-lis
         name: DATABASE_NAME.PRICE_LIST_DETAIL,
         schema: PriceListDetailSchema,
       },
+      {
+        name: DATABASE_NAME.COUNTER,
+        schema :CounterSchema,
+      },
     ]),
   ],
   providers: [
@@ -66,6 +72,7 @@ import { PriceListDetailService } from 'src/api/home/price-list-detail/price-lis
     PriceListsService,
     PriceListDetailService,
     ProductsService,
+    CounterService,
 
 
     UsersService,
@@ -83,6 +90,7 @@ import { PriceListDetailService } from 'src/api/home/price-list-detail/price-lis
     PriceListsService,
     PriceListDetailService,
     ProductsService,
+    CounterService,
 
     UsersService,
     MeService,
