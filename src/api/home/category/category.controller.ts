@@ -104,6 +104,48 @@ export class CategoryController {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
         }
     }
+    @Get('without/pagination')
+    async getAllWithOutPagination(@Req() req: IRequest, @Res() res: Response) {
+        try {
+
+            let text = req.query.text ? req.query.text : null;
+
+            let filter = [
+                {
+                    $match:
+                        text ? {
+                            $text: {
+                                $search: `\"${text}\"`,
+                            },
+                            status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
+                        } :
+                            {
+                                status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
+                            }
+                },
+                {
+                    $sort: {
+                        created_at: -1,
+                    }
+                },
+                {
+                    $project: {
+                        _id: 1,
+                        name: 1,
+                        created_at: 1,
+                        status: 1,
+                    }
+                },
+            ]
+
+            let data = await this.categoryService.getFilters(filter);
+
+            return Api_Respone(res, 200, data, CONST.MESSAGE.SUCCESS);
+
+        } catch (error) {
+            return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
+        }
+    }
     @Put(":id")
     async update(@Req() req: IRequest, @Res() res: Response) {
         try {
