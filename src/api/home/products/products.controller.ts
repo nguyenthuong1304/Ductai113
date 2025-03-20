@@ -67,7 +67,6 @@ export class ProductsController {
                 },
                 {
                     $sort: {
-                        order_number: 1,
                         created_at: -1,
                     }
                 },
@@ -123,6 +122,49 @@ export class ProductsController {
                 },
             ];
             let data = await this.productsService.getAllItems(filter, filter_count, page_index, page_size);
+
+            return Api_Respone(res, 200, data, CONST.MESSAGE.SUCCESS);
+
+        } catch (error) {
+            return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
+        }
+    }
+    @Get('without/pagination')
+    async getAllWithOutPagination(@Req() req: IRequest, @Res() res: Response) {
+        try {
+
+            let text = req.query.text ? req.query.text : null;
+
+            let filter = [
+                {
+                    $match:
+                        text ? {
+                            $text: {
+                                $search: `\"${text}\"`,
+                            },
+                            category_id: req.query.category_id ? new Types.ObjectId(req.query.category_id.toString()) : { $ne: null },
+                            status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
+                        } :
+                            {
+                                category_id: req.query.category_id ? new Types.ObjectId(req.query.category_id.toString()) : { $ne: null },
+                                status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
+                            }
+                },
+                {
+                    $sort: {
+                        created_at: -1,
+                    }
+                },
+                {
+                    $project: {
+                        _id: 1,
+                        name: 1,
+                        image:1
+                    }
+                },
+            ];
+
+            let data = await this.productsService.getFilters(filter);
 
             return Api_Respone(res, 200, data, CONST.MESSAGE.SUCCESS);
 
