@@ -13,65 +13,23 @@ export class PriceListDetailService extends BaseService<tbl_price_list_detail> {
     ) {
       super(_model);
     }
-    async updateMultipleClassifyPrices(productId: string, updates: { id: string, price: number }[]) {
-      const result = await this._model.findOneAndUpdate(
-        { _id: productId },
-        {
-          $set: {
-            classify_ids: {
-              $map: {
-                input: "$classify_ids",
-                as: "classify",
-                in: {
-                  $mergeObjects: [
-                    "$$classify",
-                    {
-                      price: {
-                        $cond: {
-                          if: { $in: ["$$classify.id", updates.map(u => u.id)] },
-                          then: {
-                            $arrayElemAt: [
-                              updates.map(u => ({ id: u.id, price: u.price })),
-                              {
-                                $indexOfArray: [updates.map(u => u.id), "$$classify.id"]
-                              }
-                            ]
-                          },
-                          else: "$$classify.price"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        },
-        { new: true }
-      );
-      if (!result) {
-        throw new Error('Product ID không hợp lệ hoặc classify_ids không tồn tại.');
-      }
-      return result;
-    }
-    async updateMultipleProducts(price_list_id:string,products: {product_id: string, classify: { _id: string, price: number }[]}[]) {
-      // Tạo danh sách promise update
-      const updatePromises = products.map(product =>
-        Promise.all(
-          product.classify.map(item =>
-            this._model.findOneAndUpdate(
-              { price_list_id,product_id: product.product_id, "classify_ids.id": item._id },
-              { $set: { "classify_ids.$.price": item.price } },
-              { new: true }
+    async updateProducts(price_list_id:string,data: any[]) {
+      try {
+        const updatePromises = data.flatMap((category) =>
+          category.products.flatMap((product) =>
+            product.classify.map((classify) =>
+              this._model.updateOne(
+                { price_list_id,product_id: product.product_id, 'classify_ids.id': classify.id }, // Điều kiện: tìm sản phẩm có classify_id trùng
+                { $set: { 'classify_ids.$.price': classify.price } } // Cập nhật price của classify_id
+              ).exec()
             )
           )
-        )
-      );
-    
-      // Chạy tất cả update song song
-      const results = await Promise.all(updatePromises);
-    
-      return results;
+        );
+        const results = await Promise.all(updatePromises); // Chạy tất cả cập nhật đồng thời
+        return results;
+      } catch (error) {
+        throw error;
+      }
     }
   }
 

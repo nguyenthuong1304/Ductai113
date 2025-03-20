@@ -219,7 +219,7 @@ export class ProductsController {
 
             if (product) {
 
-                let entity: any = this.validateInputService.buildObjectUpdate(req.body, properties, ['category_id']);
+                let entity: any = this.validateInputService.buildObjectUpdate(req.body, properties, []);
 
                 await this.productsService.update(id, entity);
 

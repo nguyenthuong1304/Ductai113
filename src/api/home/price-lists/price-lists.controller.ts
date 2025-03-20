@@ -306,7 +306,7 @@ export class PriceListsController {
             let id = req.params.id;
 
             let priceList = await this.priceListsService.getOneById(id);
-
+            
             if (priceList) {
 
                 let entity: any = this.validateInputService.buildObjectUpdate(req.body, properties, []);
@@ -315,7 +315,7 @@ export class PriceListsController {
 
                 await this.priceListsService.update(id, entity);
 
-                await this.priceListDetailService.updateMultipleProducts(req.params.id,req.body);
+                await this.priceListDetailService.updateProducts(id,req.body);
 
                 return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
             } else {
