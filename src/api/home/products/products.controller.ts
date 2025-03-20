@@ -212,6 +212,7 @@ export class ProductsController {
                             name: 1,
                             created_at: 1,
                             status: 1,
+                            image:1,
                             category: {
                                 _id:1,
                                 name:1
