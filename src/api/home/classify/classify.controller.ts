@@ -30,8 +30,8 @@ export class ClassifyController {
                 return Api_Respone(res, 400, {}, error);
             }
             else {
-                await this.classifyService.insert(req.body);
-                return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
+                let classify = await this.classifyService.insert(req.body);
+                return Api_Respone(res, 200, classify, CONST.MESSAGE.SUCCESS);
             }
         }
         catch (error) {

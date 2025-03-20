@@ -59,7 +59,9 @@ export class UsersController {
           req.body.token_verify = uuid();
 
           let user = await this.userService.insert(req.body);
-          return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
+          user.password ="";
+          user.token_verify = "";
+          return Api_Respone(res, 200, user, CONST.MESSAGE.SUCCESS);
         }
       }
     }

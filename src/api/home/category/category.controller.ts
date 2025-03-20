@@ -31,8 +31,8 @@ export class CategoryController {
             }
             else {
 
-                await this.categoryService.insert(req.body);
-                return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
+                let category = await this.categoryService.insert(req.body);
+                return Api_Respone(res, 200, category, CONST.MESSAGE.SUCCESS);
             }
         }
         catch (error) {

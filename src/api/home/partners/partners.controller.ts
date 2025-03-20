@@ -35,8 +35,8 @@ export class PartnersController {
                 else {
                     let counter = await this.counterService.getNextCounter(ENUM_COUNTER.PARTNER);
                     req.body.id = counter;
-                    await this.partnersService.insert(req.body);
-                    return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
+                    let partner = await this.partnersService.insert(req.body);
+                    return Api_Respone(res, 200, partner, CONST.MESSAGE.SUCCESS);
                 }
             }
             catch (error) {
