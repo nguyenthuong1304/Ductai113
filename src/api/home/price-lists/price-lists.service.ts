@@ -13,5 +13,6 @@ export class PriceListsService extends BaseService<tbl_price_list> {
     ) {
       super(_model);
     }
+    
   }
 

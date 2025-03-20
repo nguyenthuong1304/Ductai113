@@ -1,12 +1,10 @@
 import { Controller, Delete, Get, Post, Put, Req, Res } from '@nestjs/common';
-import to from 'await-to-js';
 import { Response } from 'express';
 import { CONST, ENUM_STATUS, DATABASE_NAME } from 'src/constants';
 import { IRequest } from 'src/interfaces';
 import { ValidateInputService } from 'src/shared/validate-input/validate-input.service';
 import { Api_Respone } from 'src/utils/api_response';
 import { PriceListsService } from './price-lists.service';
-import { ClassifyService } from '../classify/classify.service';
 import { ProductsService } from './../products/products.service';
 import { Types } from 'mongoose';
 import { PriceListDetailService } from '../price-list-detail/price-list-detail.service';
@@ -111,16 +109,16 @@ export class PriceListsController {
                 },
                 {
                     $project: {
-                        "_id": 1,
-                        "last_updated_at": 1,
-                        "created_at": 1,
-                        "note": 1,
-                        "created_by": 1,
-                        "partner": {
-                            "_id": 1,
-                            "address": "Ocean Park",
-                            "phone": "0343861969",
-                            "name": "Công ty X",
+                        _id: 1,
+                        last_updated_at: 1,
+                        created_at: 1,
+                        note: 1,
+                        created_by: 1,
+                        partner: {
+                            _id: 1,
+                            address:1,
+                            phone: 1,
+                            name: 1,
                         },
                         user: {
                             _id: 1,
@@ -203,7 +201,7 @@ export class PriceListsController {
             let lists:any = await this.priceListDetailService.getFilters(filter);
             let mergedData = lists?.map(item => {
                 const priceMap = new Map(item.classify_ids?.map(c => [c.id?.toString(), c.price]));
-            
+
                 return {
                     ...item,
                     classify: item.classify.map(c => ({
@@ -312,8 +310,12 @@ export class PriceListsController {
             if (priceList) {
 
                 let entity: any = this.validateInputService.buildObjectUpdate(req.body, properties, []);
+                entity.updated_at = new Date();
+                entity.updated_by = req.userId;
 
                 await this.priceListsService.update(id, entity);
+
+                await this.priceListDetailService.updateMultipleProducts(req.params.id,req.body);
 
                 return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
             } else {
@@ -336,7 +338,7 @@ export class PriceListsController {
                 await this.priceListsService.update(id, { status });
                 return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
             } else {
-                return Api_Respone(res, 400, {}, "Bảo giá không tồn tại");
+                return Api_Respone(res, 400, {}, "Báo giá không tồn tại");
             };
         } catch (error) {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR);

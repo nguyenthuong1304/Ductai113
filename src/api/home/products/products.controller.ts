@@ -33,8 +33,45 @@ export class ProductsController {
             }
             else {
 
-                await this.productsService.insert(req.body);
-                return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
+                let product = await this.productsService.insert(req.body);
+
+                let filter = [
+                    {
+                        $match:{
+                            _id: new Types.ObjectId(product?.id)
+                        }
+                    },
+                    {
+                        $lookup: {
+                            from: DATABASE_NAME.CATEGORY,
+                            localField: 'category_id',
+                            foreignField: '_id',
+                            as: 'category',
+                        }
+                    },
+                    {
+                        $unwind: {
+                            path: "$category",
+                            preserveNullAndEmptyArrays: true
+                        },
+                    },
+                    {
+                        $project: {
+                            _id: 1,
+                            name: 1,
+                            created_at: 1,
+                            status: 1,
+                            image:1,
+                            category: {
+                                _id:1,
+                                name:1
+                            }
+                        }
+                    },
+                ];
+
+                let new_product = await this.productsService.getOneFilters(filter);
+                return Api_Respone(res, 200, new_product, CONST.MESSAGE.SUCCESS);
             }
         }
         catch (error) {
