@@ -73,10 +73,22 @@ export class CategoryController {
                     $limit: page_size
                 },
                 {
+                    $lookup: {
+                      from: DATABASE_NAME.PRODUCT,   // Bảng Product
+                      localField: "_id",  
+                      foreignField: "category_id",
+                      as: "products",
+                      pipeline: [  // Lọc chỉ lấy product có status là "active"
+                        { $match: { status: ENUM_STATUS.ACTIVE } }
+                      ]
+                    }
+                },
+                {
                     $project: {
                         _id: 1,
                         name: 1,
                         created_at: 1,
+                        product_count: { $size: "$products" }, // Đếm số lượng sản phẩm active
                         status: 1,
                     }
                 },
