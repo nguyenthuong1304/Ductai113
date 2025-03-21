@@ -191,6 +191,7 @@ export class PriceListsController {
                         category_name: "$category.name",
                         product_id: { $toString: "$product._id" },
                         product_name: "$product.name",
+                        image: "$product.image",
                         classify: 1,
                         classify_ids:1
                     }
