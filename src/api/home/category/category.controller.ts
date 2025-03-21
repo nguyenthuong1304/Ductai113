@@ -1,7 +1,7 @@
 import { Controller, Delete, Get, Post, Put, Req, Res } from '@nestjs/common';
 import { Response } from 'express';
 import to from 'await-to-js';
-import { ENUM_STATUS, CONST } from 'src/constants';
+import { ENUM_STATUS, CONST, DATABASE_NAME } from 'src/constants';
 import { IRequest } from 'src/interfaces';
 import { ValidateInputService } from 'src/shared/validate-input/validate-input.service';
 import { Api_Respone } from 'src/utils/api_response';
@@ -124,16 +124,27 @@ export class CategoryController {
                             }
                 },
                 {
+                    $lookup: {
+                      from: DATABASE_NAME.PRODUCT,   // Bảng Product
+                      localField: "_id",  
+                      foreignField: "category_id",
+                      as: "products",
+                      pipeline: [  // Lọc chỉ lấy product có status là "active"
+                        { $match: { status: ENUM_STATUS.ACTIVE } }
+                      ]
+                    }
+                  },
+                  {
+                    $project: {
+                      _id: 1,
+                      name: 1,
+                      created_at: 1,
+                      product_count: { $size: "$products" } // Đếm số lượng sản phẩm active
+                    }
+                  },
+                {
                     $sort: {
                         created_at: -1,
-                    }
-                },
-                {
-                    $project: {
-                        _id: 1,
-                        name: 1,
-                        created_at: 1,
-                        status: 1,
                     }
                 },
             ]
