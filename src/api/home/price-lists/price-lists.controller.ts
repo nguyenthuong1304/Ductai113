@@ -41,17 +41,16 @@ export class PriceListsController {
                 let price_list = await this.priceListsService.insert(entity);
                 let insertData = [];
 
-                for (let item of req?.body?.lists || []) {
-                    let product = await this.productsService.getOne({ _id: item.product_id, status: ENUM_STATUS.ACTIVE });
-                    if (product) {
-                        let entity = {
-                            price_list_id: price_list._id,
-                            product_id: item.product_id,
-                            category_id: product.category_id,
-                            classify_ids: item.classify_ids,
-                        }
+                for (let list of req?.body?.lists || []) {
+                    for(let category of list?.products || []){
+                        let product = await this.productsService.getOneById(category.product_id);
+                            let entity = {
+                                price_list_id: price_list._id,
+                                product_id: product._id,
+                                category_id: product.category_id,
+                                classify_ids: category.classify_ids,
+                        };
                         insertData.push(entity);
-
                     }
                 }
                 await this.priceListDetailService.insertMany(insertData);
