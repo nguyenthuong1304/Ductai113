@@ -77,6 +77,17 @@ export class PartnersController {
                         $limit: page_size
                     },
                     {
+                        $lookup: {
+                          from: DATABASE_NAME.PRICE_LIST,   // Bảng Product
+                          localField: "_id",  
+                          foreignField: "partner_id",
+                          as: "partners",
+                          pipeline: [  // Lọc chỉ lấy product có status là "active"
+                            { $match: { status: ENUM_STATUS.ACTIVE } }
+                          ]
+                        }
+                    },
+                    {
                         $project: {
                             _id: 1,
                             id:1,
@@ -84,7 +95,8 @@ export class PartnersController {
                             created_at: 1,
                             status: 1,
                             phone: 1,
-                            address:1
+                            address:1,
+                            price_list_count: { $size: "$partners" }, // Đếm số lượng sản phẩm active
                         }
                     },
                 ]
