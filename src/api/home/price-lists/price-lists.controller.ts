@@ -138,20 +138,20 @@ export class PriceListsController {
         }
     }
 
-    @Get('price-list/:partner_id/price-list-detail')
+    @Get('partner/:partner_id/price-list-detail')
     async getDetail(@Req() req: IRequest, @Res() res: Response) {
         try {
 
-            let partner = await this.priceListsService.getOne({partner_id: req.params.partner_id, status: ENUM_STATUS.ACTIVE});
+            let priceList = await this.priceListsService.getOne({partner_id: req.params.partner_id, status: ENUM_STATUS.ACTIVE});
 
-            if(!partner)   {
+            if(!priceList)   {
                 return Api_Respone(res, 400, {}, "Đối tác này chưa có bảng giá");
             };
 
             let filter = [
                 {
                     $match: {
-                        price_list_id: partner._id,
+                        price_list_id: priceList._id,
                     }
                 },
                 {
@@ -298,14 +298,14 @@ export class PriceListsController {
             const standardClassify = createStandardClassifyForCategory(new_lists);
             const updatedData = groupProductsByCategory(new_lists, standardClassify);
 
-            return Api_Respone(res, 200, updatedData, CONST.MESSAGE.SUCCESS);
+            return Api_Respone(res, 200, {lists:updatedData,note:priceList?.note,last_updated_at:priceList?.last_updated_at,created_at:priceList?.created_at }, CONST.MESSAGE.SUCCESS);
 
         } catch (error) {
             console.log(error)
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
         }
     }
-    @Put("price-list/:partner_id")
+    @Put("partner/:partner_id/price-list-detail")
     async update(@Req() req: IRequest, @Res() res: Response) {
         try {
 
@@ -320,8 +320,7 @@ export class PriceListsController {
                 entity.updated_by = req.userId;
 
                 await this.priceListsService.update(priceList?._id, entity);
-
-                await this.priceListDetailService.updateProducts(priceList?._id,req.body);
+                await this.priceListDetailService.updateProducts(priceList?._id,req.body?.lists || []);
 
                 return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
             } else {
@@ -329,10 +328,11 @@ export class PriceListsController {
             }
 
         } catch (error) {
+            console.log(error);
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
         }
     }
-    @Delete('price-list/:partner_id')
+    @Delete('partner/:partner_id/price-list')
     async remove(@Req() req: IRequest, @Res() res: Response) {
         try {
             let partner_id = req.params.partner_id;

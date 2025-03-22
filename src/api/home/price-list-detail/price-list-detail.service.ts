@@ -17,7 +17,7 @@ export class PriceListDetailService extends BaseService<tbl_price_list_detail> {
       try {
         const updatePromises = data.flatMap((category) =>
           category.products.flatMap((product) =>
-            product.classify.map((classify) =>
+            product.classify_ids.map((classify) =>
               this._model.updateOne(
                 { price_list_id,product_id: product.product_id, 'classify_ids.id': classify.id }, // Điều kiện: tìm sản phẩm có classify_id trùng
                 { $set: { 'classify_ids.$.price': classify.price } } // Cập nhật price của classify_id
