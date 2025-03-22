@@ -12,6 +12,8 @@ import { PartnersModule } from './api/home/partners/partners.module';
 import { PriceListsModule } from './api/home/price-lists/price-lists.module';
 import { ProductsModule } from './api/home/products/products.module';
 import { PriceListDetailModule } from './api/home/price-list-detail/price-list-detail.module';
+import { StorageImageModule } from './api/home/storage-image/storage-image.module';
+import { StorageImageDetailModule } from './api/home/storage-image-detail/storage-image-detail.module';
 
 @Module({
   imports: [
@@ -27,6 +29,8 @@ import { PriceListDetailModule } from './api/home/price-list-detail/price-list-d
     PriceListsModule,
     PriceListDetailModule,
     ProductsModule,
+    StorageImageModule,
+    StorageImageDetailModule,
 
     UsersModule,
     MeModule,

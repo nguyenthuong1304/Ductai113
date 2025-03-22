@@ -9,6 +9,8 @@ import {
   PriceListDetailSchema,
   PriceListSchema,
   ProductSchema,
+  StorageImageDetailSchema,
+  StorageImageSchema,
   UserSchema,
 } from 'src/database/schema';
 import { UsersService } from 'src/api/home/users/users.service';
@@ -23,6 +25,8 @@ import { PriceListsService } from 'src/api/home/price-lists/price-lists.service'
 import { ProductsService } from 'src/api/home/products/products.service';
 import { PriceListDetailService } from 'src/api/home/price-list-detail/price-list-detail.service';
 import { CounterService } from 'src/api/home/counter/counter.service';
+import { StorageImageService } from 'src/api/home/storage-image/storage-image.service';
+import { StorageImageDetailService } from 'src/api/home/storage-image-detail/storage-image-detail.service';
 
 
 @Global()
@@ -62,6 +66,14 @@ import { CounterService } from 'src/api/home/counter/counter.service';
         name: DATABASE_NAME.COUNTER,
         schema :CounterSchema,
       },
+      {
+        name: DATABASE_NAME.STORAGE_IMAGE,
+        schema :StorageImageSchema,
+      },
+      {
+        name: DATABASE_NAME.STORAGE_IMAGE_DETAIL,
+        schema :StorageImageDetailSchema,
+      },
     ]),
   ],
   providers: [
@@ -73,7 +85,8 @@ import { CounterService } from 'src/api/home/counter/counter.service';
     PriceListDetailService,
     ProductsService,
     CounterService,
-
+    StorageImageService,
+    StorageImageDetailService,
 
     UsersService,
     MeService,
@@ -91,6 +104,8 @@ import { CounterService } from 'src/api/home/counter/counter.service';
     PriceListDetailService,
     ProductsService,
     CounterService,
+    StorageImageService,
+    StorageImageDetailService,
 
     UsersService,
     MeService,

@@ -6,5 +6,7 @@ export const DATABASE_NAME = {
   PRICE_LIST: 'tbl_price_lists',
   PRICE_LIST_DETAIL: 'tbl_price-list_detail',
   PARTNER: 'tbl_partners',
-  COUNTER:'tbl_counters'
+  COUNTER:'tbl_counters',
+  STORAGE_IMAGE:"tbl_storage_images",
+  STORAGE_IMAGE_DETAIL:"tbl_storage_image_details",
 };
