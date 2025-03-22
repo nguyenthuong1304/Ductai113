@@ -138,14 +138,20 @@ export class PriceListsController {
         }
     }
 
-    @Get('price-list/:price_list_id/price-list-detail')
+    @Get('price-list/:partner_id/price-list-detail')
     async getDetail(@Req() req: IRequest, @Res() res: Response) {
         try {
+
+            let partner = await this.priceListsService.getOne({partner_id: req.params.partner_id, status: ENUM_STATUS.ACTIVE});
+
+            if(!partner)   {
+                return Api_Respone(res, 400, {}, "Đối tác này chưa có bảng giá");
+            };
 
             let filter = [
                 {
                     $match: {
-                        price_list_id: req.params.price_list_id ? new Types.ObjectId(req.params.price_list_id) : null,
+                        price_list_id: partner._id,
                     }
                 },
                 {
