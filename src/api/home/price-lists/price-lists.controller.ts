@@ -512,7 +512,7 @@ export class PriceListsController {
                 entity.updated_by = req.userId;
 
                 await this.priceListsService.update(priceList?._id, entity);
-                await this.priceListDetailService.removeMany({partner_id:partner_id});
+                await this.priceListDetailService.removeMany({price_list_id:priceList?._id});
                 let insertData = [];
 
                 for (let list of req?.body?.lists || []) {
