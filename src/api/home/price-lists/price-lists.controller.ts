@@ -297,8 +297,20 @@ export class PriceListsController {
 
             const standardClassify = createStandardClassifyForCategory(new_lists);
             const updatedData = groupProductsByCategory(new_lists, standardClassify);
-
-            return Api_Respone(res, 200, {lists:updatedData,note:priceList?.note,last_updated_at:priceList?.last_updated_at,created_at:priceList?.created_at }, CONST.MESSAGE.SUCCESS);
+            const transformedData = updatedData.map(category => ({
+                ...category,
+                products: category.products.map(product => ({
+                    ...product,
+                    classify_ids: product.classify.map(cls => ({
+                        id: cls._id,
+                        price: cls.price,
+                        name: cls.name,
+                        order_number: cls.order_number
+                    })),
+                    classify: undefined // Loại bỏ trường classify
+                }))
+            }));
+            return Api_Respone(res, 200, {lists:transformedData,note:priceList?.note,last_updated_at:priceList?.last_updated_at,created_at:priceList?.created_at }, CONST.MESSAGE.SUCCESS);
 
         } catch (error) {
             console.log(error)
