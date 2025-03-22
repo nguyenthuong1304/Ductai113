@@ -10,6 +10,7 @@ import { DatabaseModule } from 'src/database/database.module';
 export class PriceListsModule implements NestModule{
   configure(consumer : MiddlewareConsumer){
     consumer.apply(AuthMiddleware)
+    .exclude('home/v1/partner/:partner_id/price-list-detail-client')
     .forRoutes(PriceListsController)
   }
 }
