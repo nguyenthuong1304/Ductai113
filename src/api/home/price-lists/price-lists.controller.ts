@@ -305,13 +305,13 @@ export class PriceListsController {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
         }
     }
-    @Put("price-list/:id")
+    @Put("price-list/:partner_id")
     async update(@Req() req: IRequest, @Res() res: Response) {
         try {
 
-            let id = req.params.id;
+            let partner_id = req.params.partner_id;
 
-            let priceList = await this.priceListsService.getOneById(id);
+            let priceList = await this.priceListsService.getOne({ partner_id: partner_id, status: ENUM_STATUS.ACTIVE });
             
             if (priceList) {
 
@@ -319,9 +319,9 @@ export class PriceListsController {
                 entity.updated_at = new Date();
                 entity.updated_by = req.userId;
 
-                await this.priceListsService.update(id, entity);
+                await this.priceListsService.update(priceList?._id, entity);
 
-                await this.priceListDetailService.updateProducts(id,req.body);
+                await this.priceListDetailService.updateProducts(priceList?._id,req.body);
 
                 return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
             } else {
@@ -332,16 +332,16 @@ export class PriceListsController {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
         }
     }
-    @Delete('price-list/:id')
+    @Delete('price-list/:partner_id')
     async remove(@Req() req: IRequest, @Res() res: Response) {
         try {
-            let id = req.params.id;
+            let partner_id = req.params.partner_id;
 
-            let priceList = await this.priceListsService.getOneById(id);
+            let priceList = await this.priceListsService.getOne({ partner_id: partner_id, status: ENUM_STATUS.ACTIVE });
 
             if (priceList) {
                 let status = priceList.status == ENUM_STATUS.ACTIVE ? ENUM_STATUS.INACTIVE : ENUM_STATUS.ACTIVE;
-                await this.priceListsService.update(id, { status });
+                await this.priceListsService.update(priceList?._id, { status });
                 return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
             } else {
                 return Api_Respone(res, 400, {}, "Báo giá không tồn tại");
