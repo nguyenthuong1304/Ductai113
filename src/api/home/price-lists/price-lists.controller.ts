@@ -313,7 +313,6 @@ export class PriceListsController {
             return Api_Respone(res, 200, {lists:transformedData,note:priceList?.note,last_updated_at:priceList?.last_updated_at,created_at:priceList?.created_at }, CONST.MESSAGE.SUCCESS);
 
         } catch (error) {
-            console.log(error)
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
         }
     }
@@ -324,15 +323,30 @@ export class PriceListsController {
             let partner_id = req.params.partner_id;
 
             let priceList = await this.priceListsService.getOne({ partner_id: partner_id, status: ENUM_STATUS.ACTIVE });
-            
+
             if (priceList) {
 
                 let entity: any = this.validateInputService.buildObjectUpdate(req.body, properties, []);
-                entity.updated_at = new Date();
+                entity.last_updated_at = new Date();
                 entity.updated_by = req.userId;
 
                 await this.priceListsService.update(priceList?._id, entity);
-                await this.priceListDetailService.updateProducts(priceList?._id,req.body?.lists || []);
+                await this.priceListDetailService.removeMany({partner_id:partner_id});
+                let insertData = [];
+
+                for (let list of req?.body?.lists || []) {
+                    for(let category of list?.products || []){
+                        let product = await this.productsService.getOneById(category.product_id);
+                            let entity = {
+                                price_list_id: priceList._id,
+                                product_id: product._id,
+                                category_id: product.category_id,
+                                classify_ids: category.classify_ids,
+                        };
+                        insertData.push(entity);
+                    }
+                }
+                await this.priceListDetailService.insertMany(insertData);
 
                 return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
             } else {
@@ -340,7 +354,6 @@ export class PriceListsController {
             }
 
         } catch (error) {
-            console.log(error);
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
         }
     }

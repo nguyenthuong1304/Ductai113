@@ -24,5 +24,5 @@ export class tbl_product extends Document<any> {
 
 export const ProductSchema = SchemaFactory.createForClass(tbl_product);
 
-ProductSchema.index({name:1});
-ProductSchema.index({order_number:1,created_at:-1});
+ProductSchema.index({name:"text",category_id:1,status:1});
+ProductSchema.index({category_id:1,status:1});
