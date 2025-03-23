@@ -8,6 +8,7 @@ import { PriceListsService } from './price-lists.service';
 import { ProductsService } from './../products/products.service';
 import { PriceListDetailService } from '../price-list-detail/price-list-detail.service';
 import { PartnersService } from '../partners/partners.service';
+import { UsersService } from '../users/users.service';
 
 const properties = [
     "note",
@@ -19,6 +20,7 @@ export class PriceListsController {
         private readonly validateInputService: ValidateInputService,
         private readonly productsService: ProductsService,
         private readonly priceListsService: PriceListsService,
+        private readonly usersService: UsersService,
         private readonly priceListDetailService: PriceListDetailService,
         private readonly partnersService: PartnersService,
 
@@ -144,11 +146,17 @@ export class PriceListsController {
     async getDetail(@Req() req: IRequest, @Res() res: Response) {
         try {
 
+            let partner = await this.partnersService.getOne({_id: req.params.partner_id, status: ENUM_STATUS.ACTIVE});
+
+            if(!partner)   {
+                return Api_Respone(res, 400, {}, "Đối tác không tồn tại");
+            };
             let priceList = await this.priceListsService.getOne({partner_id: req.params.partner_id, status: ENUM_STATUS.ACTIVE});
 
             if(!priceList)   {
                 return Api_Respone(res, 400, {}, "Đối tác này chưa có bảng giá");
             };
+            let user = await this.usersService.getOneById(priceList?.created_by);
 
             let filter = [
                 {
@@ -312,7 +320,18 @@ export class PriceListsController {
                     classify: undefined // Loại bỏ trường classify
                 }))
             }));
-            return Api_Respone(res, 200, {lists:transformedData,note:priceList?.note,last_updated_at:priceList?.last_updated_at,created_at:priceList?.created_at }, CONST.MESSAGE.SUCCESS);
+            return Api_Respone(res, 200, {
+                lists:transformedData,
+                partner,
+                user:{
+                    fullname:user?.fullname,
+                    id:user?._id,
+                    phone:user?.phone
+                },
+                note:priceList?.note,
+                last_updated_at:priceList?.last_updated_at,
+                created_at:priceList?.created_at 
+            }, CONST.MESSAGE.SUCCESS);
 
         } catch (error) {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
@@ -328,6 +347,8 @@ export class PriceListsController {
                 return Api_Respone(res, 400, {}, "Đối tác này chưa có bảng giá");
             };
             let priceList = await this.priceListsService.getOne({partner_id: partner?._id, status: ENUM_STATUS.ACTIVE});
+            
+            let user = await this.usersService.getOneById(priceList?.created_by);
 
             let filter = [
                 {
@@ -491,7 +512,9 @@ export class PriceListsController {
                     classify: undefined // Loại bỏ trường classify
                 }))
             }));
-            return Api_Respone(res, 200, {lists:transformedData,note:priceList?.note,last_updated_at:priceList?.last_updated_at,created_at:priceList?.created_at,partner }, CONST.MESSAGE.SUCCESS);
+            return Api_Respone(res, 200, {lists:transformedData, user:{
+                phone:user?.phone
+            },note:priceList?.note,last_updated_at:priceList?.last_updated_at,created_at:priceList?.created_at,partner }, CONST.MESSAGE.SUCCESS);
 
         } catch (error) {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
