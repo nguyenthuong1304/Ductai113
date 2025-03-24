@@ -1,15 +1,18 @@
-import { Controller, Delete, Get, Post, Put, Req, Res } from '@nestjs/common';
+import { Controller, Delete, Get, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
 import { Response } from 'express';
 import to from 'await-to-js';
-import { ENUM_STATUS, CONST, DATABASE_NAME } from 'src/constants';
+import { ENUM_STATUS, CONST, DATABASE_NAME, ROLE } from 'src/constants';
 import { IRequest } from 'src/interfaces';
 import { ValidateInputService } from 'src/shared/validate-input/validate-input.service';
 import { Api_Respone } from 'src/utils/api_response';
 import { StorageImageService } from './storage-image.service';
+import { CheckPolicies } from 'src/api/authentication/casl/checkPolicies.decorator';
+import { PoliciesGuard } from 'src/api/authentication/casl/policiesGuard';
 
 const properties = [
     "name"
-]
+];
+@UseGuards(PoliciesGuard)
 @Controller('home/v1/storage-image')
 export class StorageImageController {
 
@@ -19,6 +22,7 @@ export class StorageImageController {
     ) { }
 
     @Post()
+    @CheckPolicies({ roles: [ROLE.SUPER_ADMIN] })
     async create(@Req() req: IRequest, @Res() res: Response) {
         try {
 
@@ -40,6 +44,7 @@ export class StorageImageController {
         }
     }
     @Get()
+    @CheckPolicies({ roles: [ROLE.SUPER_ADMIN,ROLE.USER] })
     async getAll(@Req() req: IRequest, @Res() res: Response) {
         try {
 
@@ -114,6 +119,7 @@ export class StorageImageController {
         }
     }
     @Put(":id")
+    @CheckPolicies({ roles: [ROLE.SUPER_ADMIN] })
     async update(@Req() req: IRequest, @Res() res: Response) {
         try {
 
@@ -137,6 +143,7 @@ export class StorageImageController {
         }
     }
     @Delete(':id')
+    @CheckPolicies({ roles: [ROLE.SUPER_ADMIN] })
     async remove(@Req() req: IRequest, @Res() res: Response) {
         try {
             let id = req.params.id;

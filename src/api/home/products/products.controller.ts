@@ -1,18 +1,21 @@
-import { Controller, Delete, Get, Post, Put, Req, Res } from '@nestjs/common';
+import { Controller, Delete, Get, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
 import { Response } from 'express';
 import to from 'await-to-js';
-import { CONST, DATABASE_NAME, ENUM_STATUS } from 'src/constants';
+import { CONST, DATABASE_NAME, ENUM_STATUS, ROLE } from 'src/constants';
 import { IRequest } from 'src/interfaces';
 import { ValidateInputService } from 'src/shared/validate-input/validate-input.service';
 import { Api_Respone } from 'src/utils/api_response';
 import { ProductsService } from './products.service';
 import { Types } from 'mongoose';
+import { PoliciesGuard } from 'src/api/authentication/casl/policiesGuard';
+import { CheckPolicies } from 'src/api/authentication/casl/checkPolicies.decorator';
 
 const properties = [
     "name",
     "category_id",
     'image'
-]
+];
+@UseGuards(PoliciesGuard)
 @Controller('home/v1/product')
 export class ProductsController {
     constructor(
@@ -21,6 +24,8 @@ export class ProductsController {
     ) { }
 
     @Post()
+    @CheckPolicies({ roles: [ROLE.SUPER_ADMIN] })
+
     async create(@Req() req: IRequest, @Res() res: Response) {
         try {
 
@@ -79,6 +84,7 @@ export class ProductsController {
         }
     }
     @Get()
+    @CheckPolicies({ roles: [ROLE.SUPER_ADMIN,ROLE.USER] })
     async getAll(@Req() req: IRequest, @Res() res: Response) {
         try {
 
@@ -167,6 +173,7 @@ export class ProductsController {
         }
     }
     @Get('without/pagination')
+    @CheckPolicies({ roles: [ROLE.SUPER_ADMIN,ROLE.USER] })
     async getAllWithOutPagination(@Req() req: IRequest, @Res() res: Response) {
         try {
 
@@ -210,6 +217,7 @@ export class ProductsController {
         }
     }
     @Put(":id")
+    @CheckPolicies({ roles: [ROLE.SUPER_ADMIN] })
     async update(@Req() req: IRequest, @Res() res: Response) {
         try {
 
@@ -270,6 +278,7 @@ export class ProductsController {
         }
     }
     @Delete(':id')
+    @CheckPolicies({ roles: [ROLE.SUPER_ADMIN] })
     async remove(@Req() req: IRequest, @Res() res: Response) {
         try {
             let id = req.params.id;

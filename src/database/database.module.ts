@@ -11,6 +11,7 @@ import {
   ProductSchema,
   StorageImageDetailSchema,
   StorageImageSchema,
+  TotalQuoteSchema,
   UserSchema,
 } from 'src/database/schema';
 import { UsersService } from 'src/api/home/users/users.service';
@@ -27,6 +28,7 @@ import { PriceListDetailService } from 'src/api/home/price-list-detail/price-lis
 import { CounterService } from 'src/api/home/counter/counter.service';
 import { StorageImageService } from 'src/api/home/storage-image/storage-image.service';
 import { StorageImageDetailService } from 'src/api/home/storage-image-detail/storage-image-detail.service';
+import { TotalQuoteService } from 'src/api/home/total-quote/total-quote.service';
 
 
 @Global()
@@ -63,6 +65,10 @@ import { StorageImageDetailService } from 'src/api/home/storage-image-detail/sto
         schema: PriceListDetailSchema,
       },
       {
+        name: DATABASE_NAME.TOTAL_QUOTE,
+        schema: TotalQuoteSchema,
+      },
+      {
         name: DATABASE_NAME.COUNTER,
         schema :CounterSchema,
       },
@@ -87,7 +93,7 @@ import { StorageImageDetailService } from 'src/api/home/storage-image-detail/sto
     CounterService,
     StorageImageService,
     StorageImageDetailService,
-
+    TotalQuoteService,
     UsersService,
     MeService,
  
@@ -102,6 +108,7 @@ import { StorageImageDetailService } from 'src/api/home/storage-image-detail/sto
     PartnersService,
     PriceListsService,
     PriceListDetailService,
+    TotalQuoteService,
     ProductsService,
     CounterService,
     StorageImageService,

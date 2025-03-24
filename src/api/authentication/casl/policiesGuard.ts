@@ -1,4 +1,4 @@
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { to } from 'await-to-js';
 import { ROLE } from 'src/constants/role';
@@ -9,24 +9,19 @@ import { UsersService } from 'src/api/home/users/users.service';
 export class PoliciesGuard implements CanActivate {
   constructor(
     private reflector: Reflector,
-    private readonly userManagerService: UsersService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     try {
       const policyHandlers: any = this.reflector.get<PolicyHandler[]>(CHECK_POLICIES_KEY, context.getHandler(),) || [[], {}];
       const req = context.switchToHttp().getRequest();
-
-      const { module_type } = policyHandlers[0];
-
-      let user = await this.userManagerService.getById(req.userId);
-
-      if(user.group == ROLE.ADMIN){
+      let {roles} = policyHandlers[0];
+      if(roles?.includes(req.group)){
         return true;
       }
-      return false;
+      throw new ForbiddenException('Bạn không có quyền thực hiện hành động này!');
     } catch (error) {
-      return false;
+      throw new ForbiddenException('Bạn không có quyền thực hiện hành động này!');
     }
   }
 }

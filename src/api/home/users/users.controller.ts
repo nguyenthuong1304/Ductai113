@@ -22,7 +22,7 @@ const properties = [
   'password',
   'confirm_password',
 ];
-// @UseGuards(PoliciesGuard)
+@UseGuards(PoliciesGuard)
 @Controller('home/v1/users')
 export class UsersController {
   constructor(
@@ -32,6 +32,7 @@ export class UsersController {
   ) { }
 
   @Post()
+  @CheckPolicies({ roles: [ROLE.SUPER_ADMIN] })
   async create(@Req() req: IRequest, @Res() res: Response) {
     try {
 
@@ -55,11 +56,10 @@ export class UsersController {
 
           req.body.status = ENUM_STATUS.ACTIVE;
           req.body.password = await bcrypt.hash(req.body.password, 10);
-          req.body.key = req.key;
           req.body.token_verify = uuid();
 
           let user = await this.userService.insert(req.body);
-          user.password ="";
+          user.password = "";
           user.token_verify = "";
           return Api_Respone(res, 200, user, CONST.MESSAGE.SUCCESS);
         }
@@ -71,6 +71,7 @@ export class UsersController {
   }
 
   @Get()
+  @CheckPolicies({ roles: [ROLE.SUPER_ADMIN] })
   async getAll(@Req() req: IRequest, @Res() res: Response) {
     try {
 
@@ -140,6 +141,7 @@ export class UsersController {
   }
 
   @Get(':id')
+  @CheckPolicies({ roles: [ROLE.SUPER_ADMIN] })
   async getOne(@Req() req: IRequest, @Res() res: Response) {
     try {
 
@@ -170,6 +172,7 @@ export class UsersController {
     }
   }
   @Put(":id")
+  @CheckPolicies({ roles: [ROLE.SUPER_ADMIN] })
   async update(@Req() req: IRequest, @Res() res: Response) {
     try {
 
@@ -179,14 +182,14 @@ export class UsersController {
 
       if (user) {
 
-          let entity: any = this.validateInputService.buildObjectUpdate(req.body, properties, ['confirm_password', 'password', 'username','group']);
+        let entity: any = this.validateInputService.buildObjectUpdate(req.body, properties, ['confirm_password', 'password', 'username', 'group']);
 
-          let user = await this.userService.update(id, entity);
+        let user = await this.userService.update(id, entity);
 
-          user.password ="";
-          user.token_verify = "";
+        user.password = "";
+        user.token_verify = "";
 
-          return Api_Respone(res, 200, user, CONST.MESSAGE.SUCCESS);
+        return Api_Respone(res, 200, user, CONST.MESSAGE.SUCCESS);
       } else {
         return Api_Respone(res, 400, {}, "Người dùng không tồn tại");
       }
@@ -196,62 +199,64 @@ export class UsersController {
     }
   }
   @Put("change_password/:id")
-        async changePassword(@Req() req: IRequest, @Res() res: Response) {
-          try {
-            
-            let userId = req.params.id;
-            let error: any, result: any;
-            [error, result] = await to(this.validateInputService.validateInput(req.body, properties, ['password','username','fullname','phone','group']));
-      
-            if (error) {
-      
-              return Api_Respone(res, 400, {}, error);
-      
-            } else {
-      
-              let { new_password, confirm_password } = req.body;
-  
-              [error, result] = await to(Promise.all([
-                this.authService.checkInputPasswordAndConfirmPassword(new_password, confirm_password),
-                this.validateInputService.validatePassword(new_password),
-                this.validateInputService.validatePassword(confirm_password),
-              ]));
-      
-              if (error) {
-      
-                return Api_Respone(res, 400, {}, error);
-      
-              } else {
-      
-                await this.authService.changePassword(userId, new_password);
-                return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
-              }
-            }
-          } catch (error) {
-            return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR);
-          }
+  @CheckPolicies({ roles: [ROLE.SUPER_ADMIN] })
+  async changePassword(@Req() req: IRequest, @Res() res: Response) {
+    try {
+
+      let userId = req.params.id;
+      let error: any, result: any;
+      [error, result] = await to(this.validateInputService.validateInput(req.body, properties, ['password', 'username', 'fullname', 'phone', 'group']));
+
+      if (error) {
+
+        return Api_Respone(res, 400, {}, error);
+
+      } else {
+
+        let { new_password, confirm_password } = req.body;
+
+        [error, result] = await to(Promise.all([
+          this.authService.checkInputPasswordAndConfirmPassword(new_password, confirm_password),
+          this.validateInputService.validatePassword(new_password),
+          this.validateInputService.validatePassword(confirm_password),
+        ]));
+
+        if (error) {
+
+          return Api_Respone(res, 400, {}, error);
+
+        } else {
+
+          await this.authService.changePassword(userId, new_password);
+          return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
         }
-  @Delete(':id')
-  async remove(@Req() req: IRequest, @Res() res: Response) {
-      try {
-          let id = req.params.id;
-
-          let user = await this.userService.getOneById(id);
-
-          if(user){
-
-              if(user._id == req.userId){
-                return Api_Respone(res, 400, {},"Không thể xóa chính mình");
-              }
-              let status = user.status == ENUM_STATUS.ACTIVE ? ENUM_STATUS.INACTIVE : ENUM_STATUS.ACTIVE;
-
-              await this.userService.update(id,{status});
-              return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
-          }else{
-              return Api_Respone(res, 400, {},"Nhân viên không tồn tại");
-          };
-      } catch (error) {
-          return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR);
       }
+    } catch (error) {
+      return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR);
+    }
+  }
+  @Delete(':id')
+  @CheckPolicies({ roles: [ROLE.SUPER_ADMIN] })
+  async remove(@Req() req: IRequest, @Res() res: Response) {
+    try {
+      let id = req.params.id;
+
+      let user = await this.userService.getOneById(id);
+
+      if (user) {
+
+        if (user._id == req.userId) {
+          return Api_Respone(res, 400, {}, "Không thể xóa chính mình");
+        }
+        let status = user.status == ENUM_STATUS.ACTIVE ? ENUM_STATUS.INACTIVE : ENUM_STATUS.ACTIVE;
+
+        await this.userService.update(id, { status });
+        return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
+      } else {
+        return Api_Respone(res, 400, {}, "Nhân viên không tồn tại");
+      };
+    } catch (error) {
+      return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR);
+    }
   }
 }

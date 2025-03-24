@@ -5,6 +5,7 @@ export * from './tbl_classify.schema';
 export * from './tbl_price-list.schema';
 export * from './tbl_partner.schema';
 export * from './tbl_price-list-detail.schema';
+export * from './tbl_total_quote.schema';
 export * from './tbl_counter.schema';
 export * from './tbl_storage_image.schema';
 export * from './tbl_storage_image_detail.schema';

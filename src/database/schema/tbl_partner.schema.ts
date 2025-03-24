@@ -17,6 +17,9 @@ export class tbl_partner extends Document<any> {
 
   @Prop({ default: '',required: true })
   address: string;
+  
+  @Prop({required: true,type: mongoose.Schema.Types.ObjectId,ref: DATABASE_NAME.USERS})
+  created_by;
 
   @Prop({ default: 0 })
   created_at: number;

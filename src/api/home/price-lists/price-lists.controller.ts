@@ -1,6 +1,6 @@
-import { Controller, Delete, Get, Post, Put, Req, Res } from '@nestjs/common';
+import { Controller, Delete, Get, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
 import { Response } from 'express';
-import { CONST, ENUM_STATUS, DATABASE_NAME } from 'src/constants';
+import { CONST, ENUM_STATUS, DATABASE_NAME, ROLE } from 'src/constants';
 import { IRequest } from 'src/interfaces';
 import { ValidateInputService } from 'src/shared/validate-input/validate-input.service';
 import { Api_Respone } from 'src/utils/api_response';
@@ -9,6 +9,8 @@ import { ProductsService } from './../products/products.service';
 import { PriceListDetailService } from '../price-list-detail/price-list-detail.service';
 import { PartnersService } from '../partners/partners.service';
 import { UsersService } from '../users/users.service';
+import { PoliciesGuard } from 'src/api/authentication/casl/policiesGuard';
+import { CheckPolicies } from 'src/api/authentication/casl/checkPolicies.decorator';
 
 const properties = [
     "note",
@@ -25,8 +27,10 @@ export class PriceListsController {
         private readonly partnersService: PartnersService,
 
     ) { }
+    @UseGuards(PoliciesGuard)
 
     @Post('partnet/:partner_id/price-list')
+    @CheckPolicies({ roles: [ROLE.SUPER_ADMIN, ROLE.USER] })
     async create(@Req() req: IRequest, @Res() res: Response) {
         try {
 
@@ -65,8 +69,10 @@ export class PriceListsController {
         catch (error) {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR);
         }
-    }
+    };
+    @UseGuards(PoliciesGuard)
     @Get('price-list')
+    @CheckPolicies({ roles: [ROLE.SUPER_ADMIN, ROLE.USER] })
     async getAll(@Req() req: IRequest, @Res() res: Response) {
         try {
 
@@ -141,8 +147,9 @@ export class PriceListsController {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
         }
     }
-
+    @UseGuards(PoliciesGuard)
     @Get('partner/:partner_id/price-list-detail')
+    @CheckPolicies({ roles: [ROLE.SUPER_ADMIN, ROLE.USER] })
     async getDetail(@Req() req: IRequest, @Res() res: Response) {
         try {
 
@@ -336,7 +343,7 @@ export class PriceListsController {
         } catch (error) {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
         }
-    }
+    };
     @Get('partner/:partner_id/price-list-detail-client')
     async getDetailClient(@Req() req: IRequest, @Res() res: Response) {
         try {
@@ -519,8 +526,10 @@ export class PriceListsController {
         } catch (error) {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
         }
-    }
+    };
+    @UseGuards(PoliciesGuard)
     @Put("partner/:partner_id/price-list-detail")
+    @CheckPolicies({ roles: [ROLE.SUPER_ADMIN, ROLE.USER] })
     async update(@Req() req: IRequest, @Res() res: Response) {
         try {
 
@@ -560,8 +569,10 @@ export class PriceListsController {
         } catch (error) {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
         }
-    }
+    };
+    @UseGuards(PoliciesGuard)
     @Delete('partner/:partner_id/price-list')
+    @CheckPolicies({ roles: [ROLE.SUPER_ADMIN] })
     async remove(@Req() req: IRequest, @Res() res: Response) {
         try {
             let partner_id = req.params.partner_id;

@@ -26,7 +26,7 @@ export class AuthMiddleware implements NestMiddleware {
 
 
         req.userId = decoded.id;
-
+        req.group = user.group;
         if(decoded.exp > Date.now()){
           
           return next();

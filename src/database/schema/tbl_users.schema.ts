@@ -24,7 +24,7 @@ export class tbl_user extends Document {
   @Prop({ default: Date.now() })
   created_at: number;
 
-  @Prop({required: true,enum: [ROLE.ADMIN,ROLE.SUPER_ADMIN,ROLE.USER],default: ROLE.USER})
+  @Prop({required: true,enum: [ROLE.SUPER_ADMIN,ROLE.USER],default: ROLE.USER})
   group: string;
 
   @Prop({ default: ENUM_STATUS.ACTIVE })
