@@ -163,13 +163,4 @@ export class TotalQuoteController {
             return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR);
         }
     };
-    @Put()
-    @CheckPolicies({ roles: [ROLE.SUPER_ADMIN, ROLE.USER] })
-    async update(@Req() req: IRequest, @Res() res: Response) {
-        try {
-                return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
-        } catch (error) {
-            return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR)
-        }
-    };
 }
