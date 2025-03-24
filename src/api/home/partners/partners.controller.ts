@@ -97,6 +97,20 @@ export class PartnersController {
                     }
                 },
                 {
+                    $lookup: {
+                        from: DATABASE_NAME.USERS,   // Bảng Product
+                        localField: "created_by",
+                        foreignField: "_id",
+                        as: "user",
+                    }
+                },
+                {
+                    $unwind: {
+                        path: "$user",
+                        preserveNullAndEmptyArrays: true
+                    },
+                },
+                {
                     $project: {
                         _id: 1,
                         id: 1,
@@ -105,6 +119,10 @@ export class PartnersController {
                         status: 1,
                         phone: 1,
                         address: 1,
+                        user:{
+                            _id:1,
+                            fullname:1,
+                        },
                         price_list_count: { $size: "$partners" }, // Đếm số lượng sản phẩm active
                     }
                 },
