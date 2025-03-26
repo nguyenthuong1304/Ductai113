@@ -11,8 +11,7 @@ import { PoliciesGuard } from 'src/api/authentication/casl/policiesGuard';
 import { CheckPolicies } from 'src/api/authentication/casl/checkPolicies.decorator';
 
 const properties = [
-    'name',
-    'image'
+    'lists'
 ];
 @UseGuards(PoliciesGuard)
 
@@ -36,9 +35,12 @@ export class StorageImageDetailController {
                 return Api_Respone(res, 400, {}, error);
             }
             else {
-                req.body.storage_image_id = req.params.storage_id;
-                let category = await this.mainService.insert(req.body);
-                return Api_Respone(res, 200, category, CONST.MESSAGE.SUCCESS);
+                let lists = req.body.lists;
+                for(let image of lists){
+                    image.storage_image_id = req.params.storage_id;
+                }
+                let image_lists = await this.mainService.insertMany(lists);
+                return Api_Respone(res, 200, image_lists, CONST.MESSAGE.SUCCESS);
             }
         }
         catch (error) {
@@ -57,16 +59,7 @@ export class StorageImageDetailController {
 
             let filter = [
                 {
-                    $match:
-                        text ? {
-                            $text: {
-                                $search: `\"${text}\"`,
-                            },
-                            storage_image_id: req.query.storage_image_id ? new Types.ObjectId(req.query.storage_image_id.toString()) : { $ne: null },
-                        } :
-                            {
-                                storage_image_id: req.query.storage_image_id ? new Types.ObjectId(req.query.storage_image_id.toString()) : { $ne: null },
-                            }
+                    storage_image_id: req.query.storage_image_id ? new Types.ObjectId(req.query.storage_image_id.toString()) : { $ne: null },
                 },
                 {
                     $sort: {

@@ -1,5 +1,5 @@
-import { Controller, Get, HttpException, HttpStatus, Param, Post, Req, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { Controller, Get, HttpException, HttpStatus, Param, Post, Req, Res, UploadedFile, UploadedFiles, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { Api_Respone } from '../api_response';
 import * as FormData from 'form-data';
 import { CONST } from 'src/constants';
@@ -58,11 +58,18 @@ export class UploadController {
     try {
       return Api_Respone(res, 200, { path: `/uploads/${file.filename}` }, CONST.MESSAGE.SUCCESS);
     } catch (error) {
-      console.log(error)
       return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR);
     }
   }
-
+  @Post('home/v1/uploads/multiples')
+  @UseInterceptors(FilesInterceptor('files',10, multerOptions))
+  async uploadMultiple(@Res() res,@UploadedFiles() files: Express.Multer.File[]) {
+    try {
+    return Api_Respone(res, 200, {lists: files.map(file => ({ path: file.path }))}, CONST.MESSAGE.SUCCESS);
+  } catch (error) {
+    return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR);
+  }
+  }
   @Get('/uploads/:filename')
   async getImage(@Req() req: IRequest, @Res() res: Response) {
     try{
