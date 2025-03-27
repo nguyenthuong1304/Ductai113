@@ -52,14 +52,14 @@ export class StorageImageDetailController {
     async getAll(@Req() req: IRequest, @Res() res: Response) {
         try {
 
-            let text = req.query.text ? req.query.text : null;
-
             let page_index: number = Number(req.query.page_index) ? Number(req.query.page_index) : 1;
             let page_size: number = Number(req.query.page_size) ? Number(req.query.page_size) : 10;
 
             let filter = [
                 {
-                    storage_image_id: req.query.storage_image_id ? new Types.ObjectId(req.query.storage_image_id.toString()) : { $ne: null },
+                    $match:{
+                        storage_image_id: req.params.storage_image_id ? new Types.ObjectId(req.params.storage_image_id.toString()) : { $ne: null },
+                    }
                 },
                 {
                     $sort: {
@@ -75,7 +75,6 @@ export class StorageImageDetailController {
                 {
                     $project: {
                         _id: 1,
-                        name: 1,
                         image:1,
                         created_at: 1,
                         status: 1,
@@ -85,16 +84,9 @@ export class StorageImageDetailController {
 
             let filter_count = [
                 {
-                    $match:
-                        text ? {
-                            $text: {
-                                $search: `\"${text}\"`,
-                            },
-                            storage_image_id: req.query.storage_image_id ? new Types.ObjectId(req.query.storage_image_id.toString()) : { $ne: null },
-                        } :
-                            {
-                                storage_image_id: req.query.storage_image_id ? new Types.ObjectId(req.query.storage_image_id.toString()) : { $ne: null },
-                            }
+                    $match:{
+                        storage_image_id: req.params.storage_image_id ? new Types.ObjectId(req.params.storage_image_id.toString()) : { $ne: null },
+                    }
                 },
             ];
             let data = await this.mainService.getAllItems(filter, filter_count, page_index, page_size);
