@@ -12,7 +12,6 @@ export class tbl_total_quote extends Document<any> {
   @Prop({required: true,type: mongoose.Schema.Types.ObjectId,ref: DATABASE_NAME.CATEGORY})
   category_id;
 
-
   @Prop({required: true,type: mongoose.Schema.Types.ObjectId,ref: DATABASE_NAME.CATEGORY})
   classify_id;
   
@@ -29,5 +28,5 @@ export class tbl_total_quote extends Document<any> {
 
 export const TotalQuoteSchema = SchemaFactory.createForClass(tbl_total_quote);
 
-TotalQuoteSchema.index({name:1});
+TotalQuoteSchema.index({category_id:1,product_id:1,created_at:-1});
 TotalQuoteSchema.index({created_at:-1});

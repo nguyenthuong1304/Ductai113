@@ -10,6 +10,7 @@ import { ROLE, CONST, DATABASE_NAME } from 'src/constants';
 import { IRequest } from 'src/interfaces';
 import { Api_Respone } from 'src/utils/api_response';
 import { ClassifyService } from '../classify/classify.service';
+import { Types } from 'mongoose';
 
 @UseGuards(PoliciesGuard)
 @Controller('home/v1/total-quote')
@@ -62,6 +63,12 @@ export class TotalQuoteController {
         try {
 
             let filter = [
+                {
+                    $match:{
+                        category_id: req.query.category_id ? new Types.ObjectId(req.query.category_id?.toString()) : {$ne:null},
+                        product_id: req.query.product_id ? new Types.ObjectId(req.query.product_id?.toString()) : {$ne:null},
+                    }
+                },
                 {
                     $lookup: {
                         from: DATABASE_NAME.CATEGORY,

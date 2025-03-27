@@ -16,16 +16,16 @@ let fs = require('fs');
 const multerOptions = {
   // Enable file size limits
   limits: {
-    fileSize: 10 * 1024 * 1024,
+    fileSize: 100 * 1024 * 1024,
   },
   // Check the mimetypes to allow for upload
   fileFilter: (req: any, file: any, cb: any) => {
-    if (file.mimetype.match(/\/(jpg|jpeg|png)$/)) {
+    if (file.mimetype.match(/\/(jpg|jpeg|png|mp4)$/)) {
       // Allow storage of file
       cb(null, true);
     } else {
       // Reject file
-      cb(new HttpException(`Unsupported file type ${extname(file.originalname)}`, HttpStatus.BAD_REQUEST), false);
+      cb(new HttpException(`Không hỗ trợ định dạng ${extname(file.originalname)}`, HttpStatus.BAD_REQUEST), false);
     }
   },
   // Storage properties
