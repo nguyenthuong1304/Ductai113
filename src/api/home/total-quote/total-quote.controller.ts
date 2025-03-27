@@ -128,7 +128,7 @@ export class TotalQuoteController {
                     category = {
                         category_id: item.category_id,
                         category_name: item.category_name,
-                        products: new Map() // Dùng Map để quản lý product
+                        products: new Map() // Dùng Map để quản lý products
                     };
                     resultMap.set(item.category_id, category);
                 }
@@ -139,28 +139,21 @@ export class TotalQuoteController {
                         product_id: item.product_id,
                         product_name: item.product_name,
                         image: item.image,
-                        classifys: []
+                        classify_ids: [] // Thay vì `classifys`, chỉ lưu `id`
                     };
                     category.products.set(item.product_id, product);
                 }
             
-                // Thêm classify nếu chưa tồn tại
-                if (!product.classifys.some(c => c.id === item.classify_id)) {
-                    product.classifys.push({
-                        id: item.classify_id,
-                        order_number: item.classify_order,
-                        name: item.classify_name
-                    });
+                // Thêm classify_id nếu chưa tồn tại
+                if (!product.classify_ids.includes(item.classify_id)) {
+                    product.classify_ids.push(item.classify_id);
                 }
             }
             
-            // Chuyển Map về Array, sắp xếp classifys theo order_number
+            // Chuyển Map về Array
             let result = Array.from(resultMap.values()).map(category => ({
                 ...category,
-                products: Array.from(category.products.values()).map((product:any) => ({
-                    ...product,
-                    classifys: product.classifys.sort((a, b) => a.order_number - b.order_number)
-                }))
+                products: Array.from(category.products.values())
             }));
             return Api_Respone(res, 200, {lists:result,note:""}, CONST.MESSAGE.SUCCESS);
 
