@@ -162,7 +162,7 @@ export class TotalQuoteController {
                     classifys: product.classifys.sort((a, b) => a.order_number - b.order_number)
                 }))
             }));
-            return Api_Respone(res, 200, result, CONST.MESSAGE.SUCCESS);
+            return Api_Respone(res, 200, {lists:result,note:""}, CONST.MESSAGE.SUCCESS);
 
         }
         catch (error) {
