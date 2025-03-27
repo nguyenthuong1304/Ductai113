@@ -37,7 +37,7 @@ export class TotalQuoteController {
                         let classify_item = await this.classifyService.getOneById(classify.id);
 
                         let data = {
-                            category_id: product_item.category_id,
+                            category_id: product_item?.category_id,
                             product_id: product_item?._id,
                             classify_id: classify_item._id,
                             price: classify?.price
@@ -113,30 +113,27 @@ export class TotalQuoteController {
                         product_name: "$product.name",
                         image: "$product.image",
                         classify_id: { $toString: "$classify._id" },
-                        classify_order: { $toString: "$classify.order_number" },
+                        classify_order:  "$classify.order_number",
                         classify_name: { $toString: "$classify.name" },
                     }
                 },
             ];
 
             let lists = await this.mainService.getFilters(filter);
-
-            let result = [];
+            let resultMap = new Map();
 
             for (const item of lists) {
-                // Tìm category
-                let category = result.find(c => c.category_id === item.category_id);
+                let category = resultMap.get(item.category_id);
                 if (!category) {
                     category = {
                         category_id: item.category_id,
                         category_name: item.category_name,
-                        products: []
+                        products: new Map() // Dùng Map để quản lý product
                     };
-                    result.push(category);
+                    resultMap.set(item.category_id, category);
                 }
-
-                // Tìm product trong category
-                let product = category.products.find(p => p.product_id === item.product_id);
+            
+                let product = category.products.get(item.product_id);
                 if (!product) {
                     product = {
                         product_id: item.product_id,
@@ -144,11 +141,11 @@ export class TotalQuoteController {
                         image: item.image,
                         classifys: []
                     };
-                    category.products.push(product);
+                    category.products.set(item.product_id, product);
                 }
-
-                // Thêm classify vào product nếu chưa có
-                if (!product.classifys.some(c => c.classify_id === item.classify_id)) {
+            
+                // Thêm classify nếu chưa tồn tại
+                if (!product.classifys.some(c => c.id === item.classify_id)) {
                     product.classifys.push({
                         id: item.classify_id,
                         order_number: item.classify_order,
@@ -156,6 +153,15 @@ export class TotalQuoteController {
                     });
                 }
             }
+            
+            // Chuyển Map về Array, sắp xếp classifys theo order_number
+            let result = Array.from(resultMap.values()).map(category => ({
+                ...category,
+                products: Array.from(category.products.values()).map((product:any) => ({
+                    ...product,
+                    classifys: product.classifys.sort((a, b) => a.order_number - b.order_number)
+                }))
+            }));
             return Api_Respone(res, 200, result, CONST.MESSAGE.SUCCESS);
 
         }
