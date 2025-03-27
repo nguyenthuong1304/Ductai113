@@ -17,6 +17,9 @@ export class tbl_partner extends Document<any> {
 
   @Prop({ default: '',required: true })
   address: string;
+
+  @Prop({ default: '',required: true })
+  mst: string;
   
   @Prop({required: true,type: mongoose.Schema.Types.ObjectId,ref: DATABASE_NAME.USERS})
   created_by;
@@ -30,5 +33,5 @@ export class tbl_partner extends Document<any> {
 
 export const PartnerSchema = SchemaFactory.createForClass(tbl_partner);
 
-PartnerSchema.index({name:"text",phone:"text",address:"text"});
+PartnerSchema.index({name:"text",phone:"text",address:"text",mst:"text"});
 PartnerSchema.index({created_at:-1});

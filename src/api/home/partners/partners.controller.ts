@@ -15,6 +15,7 @@ const properties = [
     "name",
     "phone",
     "address",
+    "mst"
 ];
 @UseGuards(PoliciesGuard)
 @Controller('home/v1/partner')

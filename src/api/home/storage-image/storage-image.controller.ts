@@ -68,7 +68,7 @@ export class StorageImageController {
                 },
                 {
                     $sort: {
-                        created_at: -1,
+                        name: 1,
                     }
                 },
                 {
