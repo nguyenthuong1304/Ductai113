@@ -70,6 +70,11 @@ export class TotalQuoteController {
                     }
                 },
                 {
+                    $sort: { 
+                       price: -1
+                   }
+                },
+                {
                     $lookup: {
                         from: DATABASE_NAME.CATEGORY,
                         localField: 'category_id',

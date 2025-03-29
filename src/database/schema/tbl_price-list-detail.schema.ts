@@ -15,13 +15,11 @@ export class tbl_price_list_detail extends Document<any> {
   @Prop({required: true,type: mongoose.Schema.Types.ObjectId,ref: DATABASE_NAME.CATEGORY})
   category_id;
 
-  @Prop([
-    {
-      id: { type: mongoose.Schema.Types.ObjectId, ref: DATABASE_NAME.CATEGORY, required: true },
-      price: { type: Number, required: true },
-    },
-  ])
-  classify_ids;
+  @Prop({required: true,type: mongoose.Schema.Types.ObjectId,ref: DATABASE_NAME.CATEGORY})
+  classify_id;
+  
+  @Prop({ required:true,default: 0 })
+  price: number;
 
 }
 
