@@ -111,7 +111,6 @@ export class AuthenticationController {
             return Api_Respone(res, 401, false, "Không thể xác thực")
           }
         } catch (error) {
-          console.log(error);
           return Api_Respone(res, 401,false, CONST.MESSAGE.ERROR);
         }
       }

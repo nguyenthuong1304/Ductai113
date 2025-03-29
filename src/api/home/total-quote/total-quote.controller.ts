@@ -6,7 +6,7 @@ import { UsersService } from '../users/users.service';
 import { TotalQuoteService } from './total-quote.service';
 import { PoliciesGuard } from 'src/api/authentication/casl/policiesGuard';
 import { CheckPolicies } from 'src/api/authentication/casl/checkPolicies.decorator';
-import { ROLE, CONST, DATABASE_NAME } from 'src/constants';
+import { ROLE, CONST, DATABASE_NAME, ENUM_STATUS } from 'src/constants';
 import { IRequest } from 'src/interfaces';
 import { Api_Respone } from 'src/utils/api_response';
 import { ClassifyService } from '../classify/classify.service';
@@ -26,7 +26,7 @@ export class TotalQuoteController {
     async create(@Req() req: IRequest, @Res() res: Response) {
         try {
 
-            let {lists} = req.body;
+            let { lists } = req.body;
             let arrayData = [];
             for (let category of lists) {
                 for (let product of category.products) {
@@ -64,9 +64,9 @@ export class TotalQuoteController {
 
             let filter = [
                 {
-                    $match:{
-                        category_id: req.query.category_id ? new Types.ObjectId(req.query.category_id?.toString()) : {$ne:null},
-                        product_id: req.query.product_id ? new Types.ObjectId(req.query.product_id?.toString()) : {$ne:null},
+                    $match: {
+                        category_id: req.query.category_id ? new Types.ObjectId(req.query.category_id?.toString()) : { $ne: null },
+                        product_id: req.query.product_id ? new Types.ObjectId(req.query.product_id?.toString()) : { $ne: null },
                     }
                 },
                 {
@@ -89,12 +89,16 @@ export class TotalQuoteController {
                         localField: 'product_id',
                         foreignField: '_id',
                         as: 'product',
+                        pipeline: [  // Lọc chỉ lấy product có status là "active"
+                            { $match: { status: ENUM_STATUS.ACTIVE } }
+                        ]
                     }
                 },
+
                 {
                     $unwind: {
                         path: "$product",
-                        preserveNullAndEmptyArrays: true
+                        // preserveNullAndEmptyArrays: true
                     },
                 },
                 {
@@ -120,9 +124,9 @@ export class TotalQuoteController {
                         product_name: "$product.name",
                         image: "$product.image",
                         classify_id: { $toString: "$classify._id" },
-                        classify_order:  "$classify.order_number",
+                        classify_order: "$classify.order_number",
                         classify_name: { $toString: "$classify.name" },
-                        price:1,
+                        price: 1,
 
                     }
                 },
@@ -132,7 +136,6 @@ export class TotalQuoteController {
             let resultMap = new Map();
 
             for (const item of lists) {
-                console.log(item);
                 let category = resultMap.get(item.category_id);
                 if (!category) {
                     category = {
@@ -142,7 +145,7 @@ export class TotalQuoteController {
                     };
                     resultMap.set(item.category_id, category);
                 }
-            
+
                 let product = category.products.get(item.product_id);
                 if (!product) {
                     product = {
@@ -153,7 +156,7 @@ export class TotalQuoteController {
                     };
                     category.products.set(item.product_id, product);
                 }
-            
+
                 // Thêm classify vào product nếu chưa tồn tại
                 if (!product.classify_ids.some(c => c.id === item.classify_id)) {
                     product.classify_ids.push({
@@ -164,16 +167,16 @@ export class TotalQuoteController {
                     });
                 }
             }
-            
+
             // Chuyển Map về Array
             let result = Array.from(resultMap.values()).map(category => ({
                 ...category,
-                products: Array.from(category.products.values()).map((product:any) => ({
+                products: Array.from(category.products.values()).map((product: any) => ({
                     ...product,
                     classify_ids: product.classify_ids.sort((a, b) => a.order_number - b.order_number) // Sắp xếp theo order_number
                 }))
             }));
-            return Api_Respone(res, 200, {lists:result,note:""}, CONST.MESSAGE.SUCCESS);
+            return Api_Respone(res, 200, { lists: result, note: "" }, CONST.MESSAGE.SUCCESS);
 
         }
         catch (error) {

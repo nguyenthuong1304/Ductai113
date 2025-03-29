@@ -13,7 +13,8 @@ import { CheckPolicies } from 'src/api/authentication/casl/checkPolicies.decorat
 const properties = [
     "name",
     "category_id",
-    'image'
+    'image',
+    'status'
 ];
 @UseGuards(PoliciesGuard)
 @Controller('home/v1/product')

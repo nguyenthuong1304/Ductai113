@@ -119,6 +119,7 @@ export class PartnersController {
                         created_at: 1,
                         status: 1,
                         phone: 1,
+                        mst:1,
                         address: 1,
                         user:{
                             _id:1,

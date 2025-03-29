@@ -14,6 +14,7 @@ import { CheckPolicies } from 'src/api/authentication/casl/checkPolicies.decorat
 
 const properties = [
     "note",
+    'status'
 ];
 
 @Controller('home/v1')
