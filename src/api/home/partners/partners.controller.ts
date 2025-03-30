@@ -33,7 +33,7 @@ export class PartnersController {
 
             let error: any, result: any;
 
-            [error, result] = await to(this.validateInputService.validateInput(req.body, properties, []));
+            [error, result] = await to(this.validateInputService.validateInput(req.body, properties, ["mst"]));
 
             if (error) {
                 return Api_Respone(res, 400, {}, error);

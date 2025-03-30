@@ -43,7 +43,7 @@ export class AuthenticationController {
   
                   let payload_access_token: Object = {
                     id: result._id,
-                    exp: Date.now() + 15*60*1000
+                    exp: Date.now() + 8*60*60*1000
                   };
   
                   let payload_refresh_token: Object = {
