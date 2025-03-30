@@ -474,21 +474,29 @@ export class PriceListsController {
 
                 await this.priceListsService.update(priceList?._id, entity);
                 await this.priceListDetailService.removeMany({price_list_id:priceList?._id});
-                let insertData = [];
-
-                for (let list of req?.body?.lists || []) {
-                    for(let category of list?.products || []){
-                        let product = await this.productsService.getOneById(category.product_id);
-                            let entity = {
-                                price_list_id: priceList._id,
-                                product_id: product._id,
-                                category_id: product.category_id,
-                                classify_ids: category.classify_ids,
-                        };
-                        insertData.push(entity);
+                let { lists } = req.body;
+                let arrayData = [];
+                for (let category of lists) {
+                    for (let product of category.products) {
+    
+                        let product_item = await this.productsService.getOneById(product.product_id);
+    
+                        for (let classify of product.classify_ids) {
+    
+                            let classify_item = await this.classifyService.getOneById(classify.id);
+    
+                            let data = {
+                                price_list_id: priceList?._id,
+                                category_id: product_item?.category_id,
+                                product_id: product_item?._id,
+                                classify_id: classify_item._id,
+                                price: classify?.price
+                            }
+                            arrayData.push(data);
+                        }
                     }
-                }
-                await this.priceListDetailService.insertMany(insertData);
+                };    
+                await this.priceListDetailService.insertMany(arrayData);
 
                 return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
             } else {
