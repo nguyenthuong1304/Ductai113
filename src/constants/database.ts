@@ -4,7 +4,7 @@ export const DATABASE_NAME = {
   PRODUCT: 'tbl_products',
   CLASSIFY: 'tbl_classifies',
   PRICE_LIST: 'tbl_price_lists',
-  PRICE_LIST_DETAIL: 'tbl_price-list_detail',
+  PRICE_LIST_DETAIL: 'tbl_price_list_detail',
   TOTAL_QUOTE: 'tbl_total_quotes',
   PARTNER: 'tbl_partners',
   COUNTER:'tbl_counters',
