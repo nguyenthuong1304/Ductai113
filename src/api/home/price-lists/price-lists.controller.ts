@@ -254,11 +254,11 @@ export class PriceListsController {
             
                                 }
                             },
-                            {
-                                $sort: {
-                                    product_name: 1,
-                                }
-                            },
+                            // {
+                            //     $sort: {
+                            //         product_name: -1,
+                            //     }
+                            // },
                         ];
             
                         let lists = await this.priceListDetailService.getFilters(filter);
