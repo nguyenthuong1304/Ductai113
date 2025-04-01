@@ -20,7 +20,7 @@ const multerOptions = {
   },
   // Check the mimetypes to allow for upload
   fileFilter: (req: any, file: any, cb: any) => {
-    if (file.mimetype.match(/\/(jpg|jpeg|png|mp4)$/)) {
+    if (file.mimetype.match(/\/(jpg|jpeg|png|mp4|quicktime|x-quicktime|hevc|h265|3gpp|x-m4v)$/)) {
       // Allow storage of file
       cb(null, true);
     } else {
