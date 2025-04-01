@@ -129,6 +129,7 @@ export class PriceListsController {
                         preserveNullAndEmptyArrays: true
                     },
                 },
+                
                 {
                     $project: {
                         _id: 1,
@@ -237,6 +238,7 @@ export class PriceListsController {
                                     preserveNullAndEmptyArrays: true
                                 },
                             },
+                            
                             {
                                 $project: {
                                     _id: 1,
@@ -250,6 +252,11 @@ export class PriceListsController {
                                     classify_name: { $toString: "$classify.name" },
                                     price: 1,
             
+                                }
+                            },
+                            {
+                                $sort: {
+                                    product_name: 1,
                                 }
                             },
                         ];

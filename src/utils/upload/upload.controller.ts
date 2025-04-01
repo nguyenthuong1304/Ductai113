@@ -65,7 +65,7 @@ export class UploadController {
   @UseInterceptors(FilesInterceptor('files',10, multerOptions))
   async uploadMultiple(@Res() res,@UploadedFiles() files: Express.Multer.File[]) {
     try {
-    return Api_Respone(res, 200, {lists: files.map(file => ({ path: file.path }))}, CONST.MESSAGE.SUCCESS);
+    return Api_Respone(res, 200, {lists: files.map(file => ({ path: `\\${file.path}` }))}, CONST.MESSAGE.SUCCESS);
   } catch (error) {
     return Api_Respone(res, 500, {}, CONST.MESSAGE.ERROR);
   }
