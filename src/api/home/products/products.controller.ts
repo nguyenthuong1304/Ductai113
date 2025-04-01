@@ -111,6 +111,7 @@ export class ProductsController {
                 },
                 {
                     $sort: {
+                        name:1,
                         created_at: -1,
                     }
                 },

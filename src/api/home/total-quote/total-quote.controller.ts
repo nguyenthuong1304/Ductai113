@@ -132,7 +132,11 @@ export class TotalQuoteController {
                         classify_order: "$classify.order_number",
                         classify_name: { $toString: "$classify.name" },
                         price: 1,
-
+                    }
+                },
+                {
+                    $sort: {
+                        product_name: 1,
                     }
                 },
             ];
