@@ -87,10 +87,10 @@ export class UsersController {
               $text: {
                 $search: `\"${text}\"`,
               },
-              status: req.query.status ? req.query.status : { $ne: null },
+                            status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
             } :
               {
-                status: req.query.status ? req.query.status : { $ne: null },
+                status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
               }
         },
         {
@@ -124,10 +124,10 @@ export class UsersController {
               $text: {
                 $search: `\"${text}\"`,
               },
-              status: req.query.status ? req.query.status : { $ne: null },
+              status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
             } :
               {
-                status: req.query.status ? req.query.status : { $ne: null },
+                status: req.query.status ? req.query.status : { $ne: ENUM_STATUS.INACTIVE },
               }
         },
       ];
@@ -213,11 +213,11 @@ export class UsersController {
 
       } else {
 
-        let { new_password, confirm_password } = req.body;
+        let { password, confirm_password } = req.body;
 
         [error, result] = await to(Promise.all([
-          this.authService.checkInputPasswordAndConfirmPassword(new_password, confirm_password),
-          this.validateInputService.validatePassword(new_password),
+          this.authService.checkInputPasswordAndConfirmPassword(password, confirm_password),
+          this.validateInputService.validatePassword(password),
           this.validateInputService.validatePassword(confirm_password),
         ]));
 
@@ -227,7 +227,7 @@ export class UsersController {
 
         } else {
 
-          await this.authService.changePassword(userId, new_password);
+          await this.authService.changePassword(userId, password);
           return Api_Respone(res, 200, {}, CONST.MESSAGE.SUCCESS);
         }
       }

@@ -62,7 +62,7 @@ export class AuthenticationController {
                       group:result?.group,
                     };
                     return Api_Respone(res
-                      .cookie('x_access_token',access_token,{httpOnly:true, maxAge: 60*60*1000})
+                      .cookie('x_access_token',access_token,{httpOnly:true, maxAge: 30*86400000})
                       .cookie('x_refresh_token',refresh_token,{httpOnly:true,maxAge:30*86400000}), 200, data, CONST.MESSAGE.SUCCESS);
                 }
               }
