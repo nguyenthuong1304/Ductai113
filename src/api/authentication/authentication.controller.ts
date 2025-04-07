@@ -2,7 +2,7 @@ import { Controller, Get, Post, Put, Req, Res } from '@nestjs/common';
 import { Response } from "express";
 import { to } from 'await-to-js';
 import * as jwt from 'jsonwebtoken';
-import { CONST } from 'src/constants';
+import { CONST, ENUM_STATUS } from 'src/constants';
 import { IRequest } from 'src/interfaces';
 import { ValidateInputService } from 'src/shared/validate-input/validate-input.service';
 import { Api_Respone } from 'src/utils/api_response';
@@ -39,6 +39,10 @@ export class AuthenticationController {
                 return Api_Respone(res, 400, {}, error);
               }
               else {
+
+                if (result.status != ENUM_STATUS.ACTIVE) {
+                  return Api_Respone(res, 400, false, "Tài khoản đã bị khóa bởi quản trị, vui lòng liên hệ quản trị viên để biết thêm thông tin");
+                }
                   await this.userManagerService.update(result._id,{last_login:Date.now()});
   
                   let payload_access_token: Object = {
