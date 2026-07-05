@@ -15,6 +15,7 @@ import { PriceListDetailModule } from './api/home/price-list-detail/price-list-d
 import { StorageImageModule } from './api/home/storage-image/storage-image.module';
 import { StorageImageDetailModule } from './api/home/storage-image-detail/storage-image-detail.module';
 import { TotalQuoteModule } from './api/home/total-quote/total-quote.module';
+import { AiApiModule } from './api/ai-api/ai-api.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { TotalQuoteModule } from './api/home/total-quote/total-quote.module';
     PriceListsModule,
     PriceListDetailModule,
     TotalQuoteModule,
+    AiApiModule,
     ProductsModule,
     StorageImageModule,
     StorageImageDetailModule,

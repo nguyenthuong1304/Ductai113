@@ -10,4 +10,8 @@ export const DATABASE_NAME = {
   COUNTER:'tbl_counters',
   STORAGE_IMAGE:"tbl_storage_images",
   STORAGE_IMAGE_DETAIL:"tbl_storage_image_details",
+  MEDIA:"tbl_media",
+  AUDIT_LOG:"tbl_audit_logs",
+  PRICE_HISTORY:"tbl_price_histories",
+  CHANGE_REQUEST:"tbl_change_requests",
 };

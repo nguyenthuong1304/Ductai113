@@ -9,3 +9,7 @@ export * from './tbl_total_quote.schema';
 export * from './tbl_counter.schema';
 export * from './tbl_storage_image.schema';
 export * from './tbl_storage_image_detail.schema';
+export * from './tbl_media.schema';
+export * from './tbl_audit_log.schema';
+export * from './tbl_price_history.schema';
+export * from './tbl_change_request.schema';

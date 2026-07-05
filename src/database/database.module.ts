@@ -3,9 +3,13 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { DATABASE_NAME } from 'src/constants';
 import {
   CategorySchema,
+  AuditLogSchema,
+  ChangeRequestSchema,
   ClassifySchema,
   CounterSchema,
+  MediaSchema,
   PartnerSchema,
+  PriceHistorySchema,
   PriceListDetailSchema,
   PriceListSchema,
   ProductSchema,
@@ -79,6 +83,22 @@ import { TotalQuoteService } from 'src/api/home/total-quote/total-quote.service'
       {
         name: DATABASE_NAME.STORAGE_IMAGE_DETAIL,
         schema :StorageImageDetailSchema,
+      },
+      {
+        name: DATABASE_NAME.MEDIA,
+        schema: MediaSchema,
+      },
+      {
+        name: DATABASE_NAME.AUDIT_LOG,
+        schema: AuditLogSchema,
+      },
+      {
+        name: DATABASE_NAME.PRICE_HISTORY,
+        schema: PriceHistorySchema,
+      },
+      {
+        name: DATABASE_NAME.CHANGE_REQUEST,
+        schema: ChangeRequestSchema,
       },
     ]),
   ],
