@@ -24,10 +24,10 @@ export class tbl_audit_log extends Document<any> {
   @Prop({ default: '' })
   entity_id: string;
 
-  @Prop({ default: {} })
+  @Prop({ type: mongoose.Schema.Types.Mixed, default: {} })
   old_data: any;
 
-  @Prop({ default: {} })
+  @Prop({ type: mongoose.Schema.Types.Mixed, default: {} })
   new_data: any;
 
   @Prop({ default: '' })
